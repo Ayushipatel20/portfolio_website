@@ -25,6 +25,7 @@ import { skillCategories, type Skill } from "@/lib/skillsData";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import { ResumeDocument } from "./ResumePDF";
+import Loader from "./Loader";
 
 /* ---------- Global background ---------- */
 function Background() {
@@ -1187,6 +1188,7 @@ export default function Portfolio({ initialProjects, initialCertificates }: { in
 
   return (
     <div className="relative min-h-screen">
+      <Loader />
       <Background />
       <ScrollProgress />
       <Nav />

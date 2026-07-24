@@ -24,18 +24,18 @@ export const education = [
   {
     degree: "Secondary School Certificate (SSC)",
     field: "Secondary Education (Class X)",
-    school: "Swaminarayan Vidhya Laya",
+    school: "Madhav International School",
     period: "May-2021",
     status: "96.17 PR",
     coursework: ["Science", "Mathematics", "Social Science", "English", "Gujarati"],
   },
   {
     degree: "Higher Secondary Certificate (HSC)",
-    field: "Science Stream (Class XII)",
-    school: "Swaminarayan Vidhya Laya",
+    field: "Commerce Stream (Class XII)",
+    school: "Madhav International School",
     period: "Mar-2023",
     status: "97.80 PR",
-    coursework: ["Physics", "Chemistry", "Mathematics", "Computer Science", "English"],
+    coursework: ["Accountancy", "Business Administration", "Economics", "Statistics", "English"],
   },
   {
     degree: "B.Sc. Computer Applications & IT",
