@@ -1,34 +1,29 @@
-<<<<<<< HEAD
-# Welcome to your Lovable project
+# Ayushi Patel - Portfolio Website
 
-This project was built with [Lovable](https://lovable.dev).
+This is a modern, responsive developer portfolio built with **React**, **TanStack Start**, **Vite**, **TypeScript**, and **Tailwind CSS**. It showcases my projects, skills, certifications, education, resume, and contact information with smooth animations, dark/light mode, and an interactive user experience.
 
-## Build with Lovable
-
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+This project is connected with [Lovable](https://lovable.dev).
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+To run the project locally, make sure you have Node.js and npm (or Bun) installed.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+# Clone the repository
+git clone <repository-url>
+
+# Install dependencies
+npm install
+
+# Run the development server
 npm run dev
 ```
 
-## Built with
+## Tech Stack
+- **Framework**: TanStack Start (React)
+- **Styling**: Tailwind CSS, CSS Variables
+- **Animations**: Framer Motion
+- **Icons**: Lucide React, React Icons
+- **Bundler/Compiler**: Vite
+- **Deployment**: Netlify
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
-=======
-# portfolio_website
-A modern, responsive developer portfolio built with React, Vite, and Tailwind CSS. Showcases my projects, skills, certifications, education, resume, and contact information with smooth animations, dark/light mode, and an interactive user experience.
->>>>>>> 3ca74d1ad729af503e331aefee65e58e72c1bb35
