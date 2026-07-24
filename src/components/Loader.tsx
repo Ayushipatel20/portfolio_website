@@ -6,8 +6,13 @@ export default function Loader() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Only run on first load for the session to prevent annoying redirects
-    const hasLoaded = sessionStorage.getItem("portfolio_loaded");
+    let hasLoaded = false;
+    try {
+      hasLoaded = !!sessionStorage.getItem("portfolio_loaded");
+    } catch (e) {
+      // Ignore storage access errors in restricted iframe/browser environments
+    }
+
     if (hasLoaded) {
       setLoading(false);
       return;
@@ -15,9 +20,9 @@ export default function Loader() {
 
     // Smooth count-up progression
     let start = 0;
-    const duration = 1600; // 1.6s
+    const duration = 1400; // 1.4s
     const intervalTime = 16;
-    const totalSteps = duration / intervalTime;
+    const totalSteps = Math.max(Math.floor(duration / intervalTime), 1);
     
     const timer = setInterval(() => {
       start += 1;
@@ -28,8 +33,12 @@ export default function Loader() {
         clearInterval(timer);
         setTimeout(() => {
           setLoading(false);
-          sessionStorage.setItem("portfolio_loaded", "true");
-        }, 300);
+          try {
+            sessionStorage.setItem("portfolio_loaded", "true");
+          } catch (e) {
+            // Ignore storage access errors
+          }
+        }, 250);
       }
     }, intervalTime);
 
@@ -43,7 +52,7 @@ export default function Loader() {
           key="loader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, filter: "blur(8px)", y: -20 }}
-          transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#070709]"
         >
           {/* Decorative Glowing Backdrop */}

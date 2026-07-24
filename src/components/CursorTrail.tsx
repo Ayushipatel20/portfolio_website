@@ -1,75 +1,81 @@
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion, useSpring } from "framer-motion";
 
 export function CursorTrail() {
   const [isVisible, setIsVisible] = useState(false);
-  const [isHovering, setIsHovering] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-
-  const springConfig = { damping: 30, stiffness: 220, mass: 0.6 };
-  const trailX = useSpring(cursorX, springConfig);
-  const trailY = useSpring(cursorY, springConfig);
+  const cursorX = useSpring(0, { stiffness: 400, damping: 28 });
+  const cursorY = useSpring(0, { stiffness: 400, damping: 28 });
 
   useEffect(() => {
-    // Hide custom cursor on mobile / devices with no hover capability
-    const mediaQuery = window.matchMedia("(hover: none)");
-    if (mediaQuery.matches) return;
+    setMounted(true);
+    // Hide on touch devices
+    if (typeof window !== "undefined") {
+      const mediaQuery = window.matchMedia("(hover: none)");
+      if (mediaQuery.matches) return;
 
-    setIsVisible(true);
+      const handleMouseMove = (e: MouseEvent) => {
+        cursorX.set(e.clientX);
+        cursorY.set(e.clientY);
+        if (!isVisible) setIsVisible(true);
+      };
 
-    const moveCursor = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
-    };
+      const handleMouseOver = (e: MouseEvent) => {
+        const target = e.target as HTMLElement;
+        if (
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.closest("button") ||
+          target.closest("a") ||
+          target.getAttribute("role") === "button"
+        ) {
+          setIsHovered(true);
+        } else {
+          setIsHovered(false);
+        }
+      };
 
-    const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      // Expand / glow if hovering over interactive elements
-      const isInteractive = 
-        target.tagName === "A" || 
-        target.tagName === "BUTTON" || 
-        target.closest("button") || 
-        target.closest("a") ||
-        target.classList.contains("cursor-pointer");
-      setIsHovering(!!isInteractive);
-    };
+      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener("mouseover", handleMouseOver);
 
-    window.addEventListener("mousemove", moveCursor);
-    window.addEventListener("mouseover", handleMouseOver);
+      return () => {
+        window.removeEventListener("mousemove", handleMouseMove);
+        window.removeEventListener("mouseover", handleMouseOver);
+      };
+    }
+  }, [cursorX, cursorY, isVisible]);
 
-    return () => {
-      window.removeEventListener("mousemove", moveCursor);
-      window.removeEventListener("mouseover", handleMouseOver);
-    };
-  }, [cursorX, cursorY]);
-
-  if (!isVisible) return null;
+  if (!mounted || !isVisible) return null;
 
   return (
-    <>
-      {/* Outer follow ring */}
+    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+      {/* Outer Spring Follower Bubble */}
       <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-50 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand/50 bg-brand/5 mix-blend-difference"
-        style={{
-          x: trailX,
-          y: trailY,
-          scale: isHovering ? 1.6 : 1.0,
-          borderColor: isHovering ? "rgba(139, 92, 246, 0.9)" : "rgba(139, 92, 246, 0.4)",
-          backgroundColor: isHovering ? "rgba(139, 92, 246, 0.15)" : "rgba(139, 92, 246, 0.05)",
-        }}
-        transition={{ type: "spring", stiffness: 250, damping: 20 }}
-      />
-      {/* Inner precise dot */}
-      <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-50 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand mix-blend-difference"
+        className="fixed top-0 left-0 rounded-full border border-brand/50 bg-brand/10 backdrop-blur-[1px]"
         style={{
           x: cursorX,
           y: cursorY,
-          scale: isHovering ? 0.5 : 1.0,
+          translateX: "-50%",
+          translateY: "-50%",
+          width: isHovered ? 48 : 28,
+          height: isHovered ? 48 : 28,
+          boxShadow: isHovered ? "0 0 20px rgba(139, 92, 246, 0.4)" : "none",
+        }}
+        transition={{ type: "spring", stiffness: 350, damping: 25 }}
+      />
+
+      {/* Center Precision Pointer Dot */}
+      <motion.div
+        className="fixed top-0 left-0 h-2 w-2 rounded-full bg-brand shadow-[0_0_10px_rgba(139,92,246,0.8)]"
+        style={{
+          x: cursorX,
+          y: cursorY,
+          translateX: "-50%",
+          translateY: "-50%",
         }}
       />
-    </>
+    </div>
   );
 }

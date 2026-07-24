@@ -71,26 +71,30 @@ function MagneticButton({ children, className, href, onClick, ...props }: any) {
 }
 
 /* ---------- Counter Component ---------- */
-function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
+function Counter({ value, suffix = "" }: { value?: number; suffix?: string }) {
+  const safeValue = typeof value === "number" && !isNaN(value) && value > 0 ? Math.round(value) : 0;
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
   useEffect(() => {
-    if (!inView) return;
+    if (!inView || safeValue <= 0) {
+      if (safeValue === 0) setCount(0);
+      return;
+    }
     let start = 0;
-    const duration = 2000; 
-    const stepTime = Math.abs(Math.floor(duration / value));
+    const duration = 2000;
+    const stepTime = Math.max(Math.abs(Math.floor(duration / safeValue)), 16);
     const timer = setInterval(() => {
       start += 1;
       setCount(start);
-      if (start >= value) {
+      if (start >= safeValue) {
         clearInterval(timer);
-        setCount(value);
+        setCount(safeValue);
       }
-    }, Math.max(stepTime, 16));
+    }, stepTime);
     return () => clearInterval(timer);
-  }, [inView, value]);
+  }, [inView, safeValue]);
 
   return <span ref={ref}>{count}{suffix}</span>;
 }
@@ -1058,9 +1062,23 @@ function GitHubSection() {
   const [user, setUser] = useState<GhUser | null>(null);
   const [repos, setRepos] = useState<GhRepo[]>([]);
   useEffect(() => {
-    fetch(`https://api.github.com/users/${profile.githubUser}`).then((r) => r.json()).then(setUser).catch(() => {});
+    fetch(`https://api.github.com/users/${profile.githubUser}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.login && typeof d.public_repos === "number") {
+          setUser(d);
+        }
+      })
+      .catch(() => {});
+
     fetch(`https://api.github.com/users/${profile.githubUser}/repos?sort=updated&per_page=6`)
-      .then((r) => r.json()).then((d) => Array.isArray(d) && setRepos(d)).catch(() => {});
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d)) {
+          setRepos(d);
+        }
+      })
+      .catch(() => {});
   }, []);
   return (
     <Section id="github" kicker="GitHub" title={<>Live from <span className="text-gradient">the terminal</span>.</>}>

@@ -1,217 +1,175 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 export function ThreeSpaceBackground() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    setMounted(true);
+  }, []);
 
+  useEffect(() => {
+    if (!mounted || !containerRef.current) return;
     const container = containerRef.current;
-    let width = container.clientWidth || window.innerWidth;
-    let height = container.clientHeight || window.innerHeight;
 
-    // Create scene, camera, renderer
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0a0a0c, 0.015);
-
-    const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
-    camera.position.set(0, 15, 45);
-    camera.lookAt(0, 5, 0);
-
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(width, height);
-    container.appendChild(renderer.domElement);
-
-    // Add ambient and point light for dynamic reflections
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
-    scene.add(ambientLight);
-
-    const glowLight = new THREE.PointLight(0x8b5cf6, 4, 100);
-    glowLight.position.set(0, 20, 10);
-    scene.add(glowLight);
-
-    // 1. Digital Wireframe Grid Terrain
-    const gridWidth = 140;
-    const gridDepth = 140;
-    const gridSegments = 45;
-    const gridGeo = new THREE.PlaneGeometry(gridWidth, gridDepth, gridSegments, gridSegments);
-    gridGeo.rotateX(-Math.PI / 2); // Lay flat
-
-    // Modify grid vertices to create a wavy terrain initially
-    const posAttr = gridGeo.attributes.position;
-    const initialY = new Float32Array(posAttr.count);
-    for (let i = 0; i < posAttr.count; i++) {
-      const x = posAttr.getX(i);
-      const z = posAttr.getZ(i);
-      // Create hills towards the edges, flat in the center
-      const distFromCenter = Math.sqrt(x * x + z * z);
-      const heightVal = Math.sin(x * 0.1) * Math.cos(z * 0.1) * (distFromCenter * 0.08);
-      posAttr.setY(i, heightVal);
-      initialY[i] = heightVal;
-    }
-    gridGeo.computeVertexNormals();
-
-    const gridMat = new THREE.MeshBasicMaterial({
-      color: 0x6366f1, // Indigo
-      wireframe: true,
-      transparent: true,
-      opacity: 0.12,
-    });
-    const gridMesh = new THREE.Mesh(gridGeo, gridMat);
-    gridMesh.position.set(0, -5, -20);
-    scene.add(gridMesh);
-
-    // 2. Star Constellation Particles
-    const starCount = 350;
-    const starGeo = new THREE.BufferGeometry();
-    const starPos = new Float32Array(starCount * 3);
-    const starSpeeds = new Float32Array(starCount);
-
-    for (let i = 0; i < starCount; i++) {
-      // Spawn in a sphere or cylinder configuration around the grid
-      const theta = Math.random() * Math.PI * 2;
-      const radius = 30 + Math.random() * 80;
-      starPos[i * 3] = Math.cos(theta) * radius;
-      starPos[i * 3 + 1] = (Math.random() - 0.2) * 50; // height
-      starPos[i * 3 + 2] = Math.sin(theta) * radius - 10;
-      starSpeeds[i] = 0.02 + Math.random() * 0.06;
-    }
-
-    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-
-    // Glow dot texture for particles
-    const canvas = document.createElement("canvas");
-    canvas.width = 16;
-    canvas.height = 16;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      const grad = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
-      grad.addColorStop(0, "rgba(255, 255, 255, 1)");
-      grad.addColorStop(0.3, "rgba(167, 139, 250, 0.8)"); // Soft purple glow
-      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 16, 16);
-    }
-    const particleTexture = new THREE.CanvasTexture(canvas);
-
-    const starMat = new THREE.PointsMaterial({
-      size: 0.8,
-      map: particleTexture,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      opacity: 0.7,
-    });
-    const stars = new THREE.Points(starGeo, starMat);
-    scene.add(stars);
-
-    // Handle scroll offsets
-    let currentScroll = 0;
-    let targetScroll = 0;
-
-    const handleScroll = () => {
-      targetScroll = window.scrollY;
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    // Handle mouse movement for interactive parallax sway
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetMouseX = 0;
-    let targetMouseY = 0;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      targetMouseX = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
-      targetMouseY = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
-    };
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-
-    // Handle resizing
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        width = entry.contentRect.width || container.clientWidth || window.innerWidth;
-        height = entry.contentRect.height || container.clientHeight || window.innerHeight;
-
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height);
-      }
-    });
-    resizeObserver.observe(container);
-
-    // Animation Loop
-    let clock = new THREE.Clock();
+    let scene: THREE.Scene;
+    let camera: THREE.PerspectiveCamera;
+    let renderer: THREE.WebGLRenderer;
     let frameId: number;
 
-    const animate = () => {
-      frameId = requestAnimationFrame(animate);
+    try {
+      let width = container.clientWidth || window.innerWidth;
+      let height = container.clientHeight || window.innerHeight;
 
-      const elapsedTime = clock.getElapsedTime();
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+      camera.position.set(0, 15, 35);
+      camera.lookAt(0, 0, 0);
 
-      // Waving grid terrain animation
-      const gridPos = gridMesh.geometry.attributes.position;
-      for (let i = 0; i < gridPos.count; i++) {
-        const x = gridPos.getX(i);
-        const z = gridPos.getZ(i);
-        const dist = Math.sqrt(x * x + z * z);
-        const wave = Math.sin(x * 0.08 + elapsedTime * 0.8) * Math.cos(z * 0.08 + elapsedTime * 0.8) * (dist * 0.06);
-        gridPos.setY(i, initialY[i] + wave);
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Create Terrain Waving Grid Plane
+      const planeWidth = 140;
+      const planeHeight = 140;
+      const widthSegments = 70;
+      const heightSegments = 70;
+      const geometry = new THREE.PlaneGeometry(planeWidth, planeHeight, widthSegments, heightSegments);
+      geometry.rotateX(-Math.PI / 2.2);
+
+      const count = geometry.attributes.position.count;
+      const originalZ = new Float32Array(count);
+      const posAttribute = geometry.attributes.position;
+
+      for (let i = 0; i < count; i++) {
+        originalZ[i] = posAttribute.getZ(i);
       }
-      gridMesh.geometry.attributes.position.needsUpdate = true;
 
-      // Slow orbital rotate of stars
-      stars.rotation.y = elapsedTime * 0.015;
+      const material = new THREE.MeshBasicMaterial({
+        color: 0x8b5cf6,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.14,
+      });
 
-      // Drift particle positions slightly
-      const starPosAttr = stars.geometry.attributes.position;
-      for (let i = 0; i < starCount; i++) {
-        starPosAttr.setY(i, starPosAttr.getY(i) + Math.sin(elapsedTime + i) * 0.005);
+      const plane = new THREE.Mesh(geometry, material);
+      plane.position.y = -10;
+      scene.add(plane);
+
+      // Floating Nebula Star Particles
+      const particlesCount = 800;
+      const particleGeometry = new THREE.BufferGeometry();
+      const particlePositions = new Float32Array(particlesCount * 3);
+      const particleScales = new Float32Array(particlesCount);
+
+      for (let i = 0; i < particlesCount * 3; i += 3) {
+        particlePositions[i] = (Math.random() - 0.5) * 160;
+        particlePositions[i + 1] = (Math.random() - 0.5) * 100;
+        particlePositions[i + 2] = (Math.random() - 0.5) * 160;
+        particleScales[i / 3] = Math.random() * 2;
       }
-      stars.geometry.attributes.position.needsUpdate = true;
 
-      // Smooth interpolation for mouse parallax and scroll position
-      mouseX += (targetMouseX - mouseX) * 0.05;
-      mouseY += (targetMouseY - mouseY) * 0.05;
-      currentScroll += (targetScroll - currentScroll) * 0.08;
+      particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
 
-      // Adjust camera positioning on scroll and mouse position
-      camera.position.x = mouseX * 6;
-      camera.position.y = 15 - mouseY * 4 - (currentScroll * 0.012);
-      camera.position.z = 45 - (currentScroll * 0.018);
+      const particleMaterial = new THREE.PointsMaterial({
+        color: 0xc084fc,
+        size: 0.8,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+      });
 
-      // Keep looking ahead
-      camera.lookAt(0, 5 - (currentScroll * 0.012), -20);
+      const particles = new THREE.Points(particleGeometry, particleMaterial);
+      scene.add(particles);
 
-      renderer.render(scene, camera);
-    };
+      // Mouse Parallax
+      let mouseX = 0;
+      let mouseY = 0;
+      let targetMouseX = 0;
+      let targetMouseY = 0;
 
-    animate();
+      const handleMouseMove = (e: MouseEvent) => {
+        targetMouseX = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
+        targetMouseY = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+      };
 
-    // Clean up resources on unmount
-    return () => {
-      cancelAnimationFrame(frameId);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("mousemove", handleMouseMove);
-      resizeObserver.disconnect();
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-      gridGeo.dispose();
-      gridMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
-      particleTexture.dispose();
-      renderer.dispose();
-    };
-  }, []);
+      window.addEventListener("mousemove", handleMouseMove);
+
+      // Animation Loop
+      let clock = new THREE.Clock();
+
+      const animate = () => {
+        frameId = requestAnimationFrame(animate);
+
+        const elapsedTime = clock.getElapsedTime();
+
+        // Wave motion on grid
+        const positions = geometry.attributes.position;
+        for (let i = 0; i < count; i++) {
+          const x = positions.getX(i);
+          const y = positions.getY(i);
+          const zWave = Math.sin(x * 0.15 + elapsedTime * 1.8) * 1.8 + Math.cos(y * 0.15 + elapsedTime * 1.5) * 1.8;
+          positions.setZ(i, originalZ[i] + zWave);
+        }
+        geometry.attributes.position.needsUpdate = true;
+
+        // Smooth mouse parallax
+        mouseX += (targetMouseX - mouseX) * 0.05;
+        mouseY += (targetMouseY - mouseY) * 0.05;
+
+        camera.position.x = mouseX * 8;
+        camera.position.y = 15 - mouseY * 5;
+        camera.lookAt(0, 0, 0);
+
+        // Slow rotation of particle nebula
+        particles.rotation.y = elapsedTime * 0.03;
+        particles.rotation.x = elapsedTime * 0.015;
+
+        renderer.render(scene, camera);
+      };
+
+      animate();
+
+      // Handle Window Resize
+      const handleResize = () => {
+        if (!container) return;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+
+      const resizeObserver = new ResizeObserver(() => handleResize());
+      resizeObserver.observe(container);
+
+      return () => {
+        window.removeEventListener("mousemove", handleMouseMove);
+        resizeObserver.disconnect();
+        cancelAnimationFrame(frameId);
+        if (container.contains(renderer.domElement)) {
+          container.removeChild(renderer.domElement);
+        }
+        geometry.dispose();
+        material.dispose();
+        particleGeometry.dispose();
+        particleMaterial.dispose();
+        renderer.dispose();
+      };
+    } catch (err) {
+      console.warn("Three.js background initialization failed:", err);
+    }
+  }, [mounted]);
+
+  if (!mounted) return null;
 
   return (
     <div
       ref={containerRef}
-      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[#070709]"
-      style={{ mixBlendMode: "screen" }}
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-80 transition-opacity duration-1000"
     />
   );
 }
