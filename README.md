@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Welcome to your Lovable project
 
 This project was built with [Lovable](https://lovable.dev).
@@ -27,3 +28,7 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+=======
+# portfolio_website
+A modern, responsive developer portfolio built with React, Vite, and Tailwind CSS. Showcases my projects, skills, certifications, education, resume, and contact information with smooth animations, dark/light mode, and an interactive user experience.
+>>>>>>> 3ca74d1ad729af503e331aefee65e58e72c1bb35
