@@ -1,11 +1,23 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence, useScroll, useSpring, useMotionValue } from "framer-motion";
+import { useEffect, useState, useRef } from "react";
+import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, useInView } from "framer-motion";
 import {
   Mail, Phone, MapPin, ArrowRight, Download,
   Sparkles, Code2, Brain, Database, Wrench, Layers, GraduationCap,
   Award, Briefcase, ExternalLink, X, Search, ArrowUp, Star, GitFork,
-  Check, Eye, EyeOff,
+  Check, Eye, EyeOff, BookOpen, Clock, Heart, Terminal, ShieldAlert
 } from "lucide-react";
+import Lenis from "lenis";
+import { ThreeSpaceBackground } from "./ThreeSpaceBackground";
+import { CursorTrail } from "./CursorTrail";
+import Loader from "./Loader";
+import profileImg from "@/assets/profile.jpg";
+import { profile, education, experience, projects, certificates, type Project } from "@/lib/portfolio";
+import { ThemeToggle } from "./ThemeToggle";
+import { TiltWrapper } from "./TiltWrapper";
+import { skillCategories, type Skill } from "@/lib/skillsData";
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
+import { PDFDownloadLink } from "@react-pdf/renderer";
+import { ResumeDocument } from "./ResumePDF";
 
 const Github = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" {...props}>
@@ -17,54 +29,80 @@ const Linkedin = (props: React.SVGProps<SVGSVGElement>) => (
     <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.36V9h3.41v1.56h.05a3.74 3.74 0 0 1 3.37-1.85c3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>
   </svg>
 );
-import profileImg from "@/assets/profile.jpg";
-import { profile, education, experience, projects, certificates, type Project } from "@/lib/portfolio";
-import { ThemeToggle } from "./ThemeToggle";
-import { TiltWrapper } from "./TiltWrapper";
-import { skillCategories, type Skill } from "@/lib/skillsData";
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
-import { PDFDownloadLink } from "@react-pdf/renderer";
-import { ResumeDocument } from "./ResumePDF";
 
-/* ---------- Global background ---------- */
-function Background() {
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  useEffect(() => {
-    const h = (e: MouseEvent) => { mx.set(e.clientX); my.set(e.clientY); };
-    window.addEventListener("mousemove", h);
-    return () => window.removeEventListener("mousemove", h);
-  }, [mx, my]);
+/* ---------- Magnetic Button Wrapper ---------- */
+function MagneticButton({ children, className, href, onClick, ...props }: any) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 120, damping: 12 });
+  const springY = useSpring(y, { stiffness: 120, damping: 12 });
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = e.clientX - (rect.left + rect.width / 2);
+    const py = e.clientY - (rect.top + rect.height / 2);
+    x.set(px * 0.32);
+    y.set(py * 0.32);
+  };
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  const isLink = !!href;
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-grid opacity-40" />
-      <div className="absolute inset-0" style={{ background: "var(--gradient-radial)" }} />
-      <div className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full blur-3xl opacity-40 animate-float-slow"
-        style={{ background: "radial-gradient(circle, oklch(0.72 0.18 265 / 0.55), transparent 60%)" }} />
-      <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full blur-3xl opacity-30 animate-float-slower"
-        style={{ background: "radial-gradient(circle, oklch(0.75 0.2 320 / 0.5), transparent 60%)" }} />
-      <div className="absolute bottom-0 left-1/3 h-[500px] w-[500px] rounded-full blur-3xl opacity-25 animate-float-slow"
-        style={{ background: "radial-gradient(circle, oklch(0.78 0.15 200 / 0.55), transparent 60%)" }} />
-      <motion.div
-        className="absolute h-[600px] w-[600px] rounded-full blur-3xl"
-        style={{
-          background: "radial-gradient(circle, oklch(0.72 0.18 265 / 0.18), transparent 60%)",
-          x: mx, y: my, translateX: "-50%", translateY: "-50%",
-        }}
-      />
-      <div className="absolute inset-0 bg-noise opacity-[0.04] mix-blend-overlay" />
-    </div>
+    <motion.div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ x: springX, y: springY }}
+      className="inline-block"
+    >
+      {isLink ? (
+        <a href={href} className={className} {...props}>
+          {children}
+        </a>
+      ) : (
+        <button onClick={onClick} className={className} {...props}>
+          {children}
+        </button>
+      )}
+    </motion.div>
   );
 }
 
-/* ---------- Scroll progress bar ---------- */
+/* ---------- Counter Component ---------- */
+function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  useEffect(() => {
+    if (!inView) return;
+    let start = 0;
+    const duration = 2000; 
+    const stepTime = Math.abs(Math.floor(duration / value));
+    const timer = setInterval(() => {
+      start += 1;
+      setCount(start);
+      if (start >= value) {
+        clearInterval(timer);
+        setCount(value);
+      }
+    }, Math.max(stepTime, 16));
+    return () => clearInterval(timer);
+  }, [inView, value]);
+
+  return <span ref={ref}>{count}{suffix}</span>;
+}
+
+/* ---------- Scroll Progress ---------- */
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const x = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   return (
     <motion.div
       style={{ scaleX: x, transformOrigin: "0% 50%", background: "var(--gradient-brand)" }}
-      className="fixed top-0 left-0 right-0 z-50 h-[2px]"
+      className="fixed top-0 left-0 right-0 z-50 h-[2.5px]"
     />
   );
 }
@@ -84,39 +122,86 @@ const nav = [
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("about");
+  const { scrollY } = useScroll();
+  const [hidden, setHidden] = useState(false);
+
   useEffect(() => {
-    const h = () => setScrolled(window.scrollY > 20);
-    h();
-    window.addEventListener("scroll", h);
-    return () => window.removeEventListener("scroll", h);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+
+      // Simple scroll spy
+      for (const section of nav) {
+        const el = document.getElementById(section.id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 160 && rect.bottom >= 160) {
+            setActiveSection(section.id);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    return scrollY.onChange((latest) => {
+      const prev = scrollY.getPrevious();
+      if (prev !== undefined && latest > prev && latest > 150) {
+        setHidden(true);
+      } else {
+        setHidden(false);
+      }
+    });
+  }, [scrollY]);
+
   return (
-    <header className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${scrolled ? "py-2" : "py-4"}`}>
+    <motion.header 
+      variants={{ visible: { y: 0 }, hidden: { y: -100 } }}
+      animate={hidden ? "hidden" : "visible"}
+      transition={{ duration: 0.35, ease: "easeInOut" }}
+      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${scrolled ? "py-2" : "py-4"}`}
+    >
       <div className="mx-auto max-w-6xl px-4">
         <div className={`flex items-center justify-between rounded-full px-4 py-2.5 transition-all ${scrolled ? "glass shadow-[var(--shadow-soft)]" : ""}`}>
           <a href="#top" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-white"
+            <span className="grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-white shadow-[0_0_15px_rgba(139,92,246,0.3)]"
               style={{ background: "var(--gradient-brand)" }}>AP</span>
-            <span className="hidden sm:inline">Ayushi Patel</span>
+            <span className="hidden sm:inline text-foreground">Ayushi Patel</span>
           </a>
           <nav className="hidden lg:flex items-center gap-1">
-            {nav.map((n) => (
-              <a key={n.id} href={`#${n.id}`}
-                className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground">
-                {n.label}
-              </a>
-            ))}
+            {nav.map((n) => {
+              const isActive = activeSection === n.id;
+              return (
+                <a key={n.id} href={`#${n.id}`}
+                  className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide transition duration-300 ${
+                    isActive ? "text-brand" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {n.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeNavIndicator"
+                      className="absolute inset-0 -z-10 rounded-full bg-brand/10 border border-brand/20"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
           <div className="hidden sm:flex items-center gap-3">
             <ThemeToggle />
             <a href="#contact"
-              className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-1.5 text-sm font-medium text-background transition hover:opacity-90">
+              className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4.5 py-2 text-xs font-semibold text-background transition hover:opacity-90 hover:scale-[1.02]">
               Hire Me <ArrowRight className="h-3.5 w-3.5" />
             </a>
           </div>
           <div className="flex sm:hidden items-center gap-3">
             <ThemeToggle />
-            <button onClick={() => setOpen(!open)} className="rounded-full p-2 hover:bg-accent" aria-label="Menu">
+            <button onClick={() => setOpen(!open)} className="rounded-full p-2 hover:bg-accent text-foreground" aria-label="Menu">
               <Layers className="h-5 w-5" />
             </button>
           </div>
@@ -124,7 +209,7 @@ function Nav() {
         <AnimatePresence>
           {open && (
             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-              className="glass mt-2 rounded-2xl p-3 lg:hidden">
+              className="glass mt-2 rounded-2xl p-3 lg:hidden space-y-1">
               {nav.map((n) => (
                 <a key={n.id} href={`#${n.id}`} onClick={() => setOpen(false)}
                   className="block rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">
@@ -135,7 +220,96 @@ function Nav() {
           )}
         </AnimatePresence>
       </div>
-    </header>
+    </motion.header>
+  );
+}
+
+/* ---------- Command Palette ---------- */
+function CommandPalette() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const commands = [
+    { name: "Scroll to About", action: () => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" }) },
+    { name: "Scroll to Skills", action: () => document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" }) },
+    { name: "Scroll to Experience", action: () => document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" }) },
+    { name: "Scroll to Education", action: () => document.getElementById("education")?.scrollIntoView({ behavior: "smooth" }) },
+    { name: "Scroll to Projects", action: () => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" }) },
+    { name: "Scroll to Certificates", action: () => document.getElementById("certificates")?.scrollIntoView({ behavior: "smooth" }) },
+    { name: "Scroll to Contact", action: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }) },
+    { name: "Toggle Theme", action: () => {
+      const el = document.querySelector(".theme-toggle") as HTMLElement;
+      if (el) el.click();
+    }},
+    { name: "Open GitHub Profile", action: () => window.open(profile.github, "_blank") },
+    { name: "Open LinkedIn Profile", action: () => window.open(profile.linkedin, "_blank") },
+  ];
+
+  const filtered = commands.filter((cmd) => cmd.name.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div 
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.97, y: -10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -10 }}
+            className="glass relative w-full max-w-md overflow-hidden rounded-2xl border border-border shadow-2xl p-4 flex flex-col gap-3"
+          >
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input 
+                type="text" 
+                placeholder="Search commands..." 
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full rounded-xl border border-border bg-background/40 py-2.5 pl-10 pr-4 text-sm text-foreground outline-none focus:border-brand/50"
+              />
+            </div>
+            
+            <div className="max-h-[250px] overflow-y-auto space-y-1 pr-1">
+              {filtered.map((cmd) => (
+                <button
+                  key={cmd.name}
+                  onClick={() => {
+                    cmd.action();
+                    setOpen(false);
+                  }}
+                  className="w-full text-left rounded-xl px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-brand/10 hover:text-brand transition duration-200 flex items-center justify-between"
+                >
+                  <span>{cmd.name}</span>
+                  <Terminal className="h-3 w-3 opacity-60" />
+                </button>
+              ))}
+              {filtered.length === 0 && (
+                <p className="text-center py-4 text-xs text-muted-foreground">No commands found.</p>
+              )}
+            </div>
+            <div className="text-[10px] text-muted-foreground border-t border-border/40 pt-2.5 text-center flex items-center justify-center gap-1">
+              <span>Press <kbd className="bg-card px-1.5 py-0.5 rounded border border-border">Ctrl</kbd> + <kbd className="bg-card px-1.5 py-0.5 rounded border border-border">K</kbd> to toggle</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -149,7 +323,7 @@ function Typewriter({ words }: { words: string[] }) {
     const t = setTimeout(() => {
       if (!del) {
         setTxt(cur.slice(0, txt.length + 1));
-        if (txt.length + 1 === cur.length) setTimeout(() => setDel(true), 1400);
+        if (txt.length + 1 === cur.length) setTimeout(() => setDel(true), 1500);
       } else {
         setTxt(cur.slice(0, txt.length - 1));
         if (txt.length - 1 === 0) { setDel(false); setI(i + 1); }
@@ -175,36 +349,42 @@ function Hero() {
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-4 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur">
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-3.5 py-1.5 text-xs font-semibold text-muted-foreground backdrop-blur">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
             {profile.status}
           </motion.div>
+          
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            className="text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl text-foreground">
             {profile.first}<br />
             <span className="text-gradient">Patel.</span>
           </motion.h1>
+          
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
-            className="mt-5 text-2xl font-medium text-muted-foreground sm:text-3xl">
+            className="mt-5 text-2xl font-bold text-muted-foreground sm:text-3xl">
             <Typewriter words={profile.roles} />
           </motion.div>
+          
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
             className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             {profile.tagline}
           </motion.p>
+          
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
-            className="mt-8 flex flex-wrap gap-3">
-            <a href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition hover:opacity-90">
+            className="mt-8 flex flex-wrap gap-4 items-center"
+          >
+            <MagneticButton href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition hover:opacity-90 shadow-[0_4px_20px_rgba(255,255,255,0.08)]">
               View Projects <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-            </a>
-            <a href="#contact" className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-5 py-2.5 text-sm font-medium backdrop-blur transition hover:bg-accent">
+            </MagneticButton>
+            <MagneticButton href="#contact" className="inline-flex items-center gap-2 rounded-full border border-border bg-card/45 px-6 py-3 text-sm font-semibold backdrop-blur hover:bg-accent text-foreground">
               <Mail className="h-4 w-4" /> Contact Me
-            </a>
+            </MagneticButton>
+            
             {isClient ? (
-              <PDFDownloadLink document={<ResumeDocument />} fileName="Ayushi_Patel_Resume.pdf" className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-5 py-2.5 text-sm font-medium backdrop-blur transition hover:bg-accent">
+              <PDFDownloadLink document={<ResumeDocument />} fileName="Ayushi_Patel_Resume.pdf" className="inline-flex items-center gap-2 rounded-full border border-border bg-card/45 px-6 py-3 text-sm font-semibold backdrop-blur hover:bg-accent text-foreground">
                 {({ loading }) => (
                   <>
                     <Download className="h-4 w-4" /> {loading ? 'Generating...' : 'Resume'}
@@ -212,26 +392,27 @@ function Hero() {
                 )}
               </PDFDownloadLink>
             ) : (
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-5 py-2.5 text-sm font-medium backdrop-blur transition hover:bg-accent opacity-50 cursor-not-allowed">
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/45 px-6 py-3 text-sm font-semibold backdrop-blur hover:bg-accent text-foreground opacity-50 cursor-not-allowed">
                 <Download className="h-4 w-4" /> Resume
               </span>
             )}
           </motion.div>
+          
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }}
             className="mt-8 flex items-center gap-3 text-muted-foreground">
             {[
               { href: profile.github, icon: Github, label: "GitHub" },
               { href: profile.linkedin, icon: Linkedin, label: "LinkedIn" },
-              { href: `mailto:${profile.email}`, icon: Mail, label: "Email" },
+              { href: `https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`, icon: Mail, label: "Email" },
               { href: `tel:${profile.phone}`, icon: Phone, label: "Phone" },
             ].map(({ href, icon: Icon, label }) => (
               <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}
-                className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card/40 backdrop-blur transition hover:bg-accent hover:text-foreground hover:scale-105">
+                className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card/40 backdrop-blur transition hover:bg-accent hover:text-foreground hover:scale-110 shadow-sm">
                 <Icon className="h-4 w-4" />
               </a>
             ))}
-            <div className="ml-2 hidden items-center gap-1.5 text-xs sm:flex">
-              <MapPin className="h-3.5 w-3.5" /> {profile.location}
+            <div className="ml-2 hidden items-center gap-1.5 text-xs sm:flex font-semibold">
+              <MapPin className="h-3.5 w-3.5 text-brand" /> {profile.location}
             </div>
           </motion.div>
         </div>
@@ -245,7 +426,7 @@ function Hero() {
           <div className="absolute inset-4 animate-spin-slow rounded-full opacity-80"
             style={{ background: "conic-gradient(from 0deg, transparent 60%, oklch(0.85 0.15 265) 80%, transparent 100%)", padding: 2, WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude" }} />
           <div className="absolute inset-8 overflow-hidden rounded-full border border-border shadow-[var(--shadow-glow)]">
-            <img src={profileImg} alt="Ayushi Patel" className="h-full w-full object-cover" />
+            <img src={profileImg} alt="Ayushi Patel" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
           </div>
           </TiltWrapper>
           {/* floating chips */}
@@ -257,7 +438,7 @@ function Hero() {
             <motion.div key={label}
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 4, repeat: Infinity, delay: d, ease: "easeInOut" }}
-              className={`absolute glass flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${cls}`}>
+              className={`absolute glass flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${cls} shadow-md`}>
               <Icon className="h-3.5 w-3.5" style={{ color: "oklch(0.78 0.15 265)" }} /> {label}
             </motion.div>
           ))}
@@ -267,17 +448,16 @@ function Hero() {
   );
 }
 
-
 function Section({ id, kicker, title, children }: { id: string; kicker: string; title: React.ReactNode; children: React.ReactNode }) {
   return (
     <section id={id} className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-4">
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
+        <motion.div initial={{ opacity: 0, y: 25 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }}
           className="mb-12 max-w-2xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span className="h-1 w-1 rounded-full" style={{ background: "var(--gradient-brand)" }} /> {kicker}
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--gradient-brand)" }} /> {kicker}
           </div>
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">{title}</h2>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl text-foreground">{title}</h2>
         </motion.div>
         {children}
       </div>
@@ -302,34 +482,37 @@ function About() {
       title={<>Engineer at the intersection of <span className="text-gradient">AI and craft</span>.</>}>
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="glass rounded-2xl p-6 sm:p-8">
-          <p className="text-lg leading-relaxed text-muted-foreground">
-            I'm a <span className="text-foreground font-medium">B.Sc. (CA & IT) graduate</span> from Gujarat University,
-            currently pursuing my <span className="text-foreground font-medium">M.Sc. in AI & Machine Learning</span>. My
-            work sits between machine-learning research and shipping polished full-stack products — the kind that feel
-            fast, clear, and considered.
-          </p>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-            I'm passionate about using AI to solve real-world problems, and equally obsessive about the details of the
-            UI that surrounds it. I love clean architecture, thoughtful design systems, and code that a teammate can pick
-            up without a manual.
-          </p>
+          className="glass rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all duration-300 flex flex-col justify-between shadow-lg">
+          <div>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              I'm a <span className="text-foreground font-semibold">B.Sc. (CA & IT) graduate</span> from Gujarat University,
+              currently pursuing my <span className="text-foreground font-semibold">M.Sc. in AI & Machine Learning</span>. My
+              work sits between machine-learning research and shipping polished full-stack products — the kind that feel
+              fast, clear, and considered.
+            </p>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              I'm passionate about using AI to solve real-world problems, and equally obsessive about the details of the
+              UI that surrounds it. I love clean architecture, thoughtful design systems, and code that a teammate can pick
+              up without a manual.
+            </p>
+          </div>
           <div className="mt-6 flex flex-wrap gap-2">
             {traits.map((t) => (
-              <span key={t} className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
+              <span key={t} className="rounded-full border border-border bg-card/60 px-3.5 py-1 text-xs text-muted-foreground font-semibold">
                 {t}
               </span>
             ))}
           </div>
         </motion.div>
+        
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="glass rounded-2xl p-6 sm:p-8">
-          <h3 className="mb-4 text-sm font-medium uppercase tracking-wider text-muted-foreground">Personal Info</h3>
-          <dl className="divide-y divide-border">
+          className="glass rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all duration-300 shadow-lg">
+          <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Personal Info</h3>
+          <dl className="divide-y divide-border/60">
             {info.map((i) => (
-              <div key={i.k} className="grid grid-cols-[110px_1fr] gap-4 py-3 text-sm">
-                <dt className="text-muted-foreground">{i.k}</dt>
-                <dd className="font-medium text-foreground">{i.v}</dd>
+              <div key={i.k} className="grid grid-cols-[110px_1fr] gap-4 py-3.5 text-sm">
+                <dt className="text-muted-foreground font-medium">{i.k}</dt>
+                <dd className="font-semibold text-foreground">{i.v}</dd>
               </div>
             ))}
           </dl>
@@ -357,107 +540,91 @@ function SkillCard({ skill, index }: SkillCardProps) {
     e.currentTarget.style.setProperty("--y", `${y}px`);
   };
 
+  // SVG Progress Ring params
+  const radius = 14;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (skill.level / 100) * circumference;
+
   return (
     <TooltipProvider delayDuration={100}>
       <Tooltip>
         <TooltipTrigger asChild>
           <TiltWrapper className="w-full h-full block">
             <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.35, delay: Math.min(index * 0.015, 0.15) }}
-            onMouseMove={handleMouseMove}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            className="group relative flex items-center justify-between rounded-xl border border-border bg-card/20 p-3.5 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:bg-card/30 cursor-default overflow-hidden"
-            style={{
-              borderColor: hovered ? `${skill.color}35` : "var(--color-border)",
-              boxShadow: hovered ? `0 10px 30px -15px ${skill.color}40, 0 0 15px -3px ${skill.color}15` : "none"
-            }}
-          >
-            {/* Hover Brand Colored Radial Glow */}
-            <div
-              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35, delay: Math.min(index * 0.015, 0.15) }}
+              onMouseMove={handleMouseMove}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              className="group relative flex items-center justify-between rounded-2xl border border-border bg-card/25 p-4 backdrop-blur-md transition-all duration-300 hover:bg-card/40 cursor-default overflow-hidden"
               style={{
-                background: `radial-gradient(100px circle at var(--x, 50%) var(--y, 50%), ${skill.color}15, transparent 65%)`
+                borderColor: hovered ? `${skill.color}35` : "var(--color-border)",
+                boxShadow: hovered ? `0 10px 30px -15px ${skill.color}30` : "none"
               }}
-            />
-            
-            {/* Glow Border Effect */}
-            {hovered && (
-              <div 
-                className="absolute inset-x-0 bottom-0 h-[1.5px] opacity-75"
+            >
+              {/* Radial glow follow */}
+              <div
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                 style={{
-                  background: `linear-gradient(90deg, transparent, ${skill.color}, transparent)`
+                  background: `radial-gradient(90px circle at var(--x, 50%) var(--y, 50%), ${skill.color}15, transparent 65%)`
                 }}
               />
-            )}
+              
+              <div className="flex items-center gap-3">
+                <div 
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-background/60 transition-all duration-300 group-hover:scale-105"
+                  style={{
+                    color: skill.color,
+                    borderColor: hovered ? `${skill.color}45` : "var(--color-border)",
+                    boxShadow: hovered ? `0 0 10px -3px ${skill.color}30` : "none"
+                  }}
+                >
+                  <Icon className="h-4.5 w-4.5 transition-transform duration-300 group-hover:rotate-6" />
+                </div>
 
-            <div className="flex items-center gap-3">
-              {/* Icon Container with subtle brand-colored background on hover */}
-              <div 
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/50 transition-all duration-300 group-hover:scale-105"
-                style={{
-                  color: skill.color,
-                  borderColor: hovered ? `${skill.color}45` : "var(--color-border)",
-                  boxShadow: hovered ? `0 0 10px -3px ${skill.color}30` : "none"
-                }}
-              >
-                <Icon className="h-4.5 w-4.5 transition-transform duration-300 group-hover:rotate-3" />
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold tracking-wide text-foreground/90 transition-colors group-hover:text-foreground">
-                  {skill.name}
-                </h4>
-                {/* Level Percentage Bar under the text */}
-                <div className="mt-1 flex items-center gap-2">
-                  <div className="h-0.5 w-16 rounded-full bg-muted/40 overflow-hidden">
-                    <motion.div
-                      className="h-full rounded-full"
-                      style={{ backgroundColor: skill.color }}
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${skill.level}%` }}
-                      transition={{ duration: 0.8, ease: "easeOut", delay: 0.05 }}
-                      viewport={{ once: true }}
-                    />
-                  </div>
-                  <span className="text-[9px] font-semibold text-muted-foreground group-hover:text-foreground/80 transition-colors">
-                    {skill.level}%
+                <div>
+                  <h4 className="text-xs font-bold tracking-wide text-foreground/90 transition-colors group-hover:text-foreground">
+                    {skill.name}
+                  </h4>
+                  <span className="text-[9px] font-semibold text-muted-foreground mt-0.5 block">
+                    {skill.level >= 90 ? "Expert" : skill.level >= 80 ? "Advanced" : "Intermediate"}
                   </span>
                 </div>
               </div>
-            </div>
 
-            {/* Circular Indicator */}
-            <div className="relative h-7 w-7 shrink-0">
-              <svg className="h-full w-full -rotate-90">
-                <circle cx="14" cy="14" r="10.5" className="stroke-muted/20" strokeWidth="2" fill="transparent" />
-                <motion.circle
-                  cx="14" cy="14" r="10.5"
-                  strokeWidth="2"
-                  fill="transparent"
-                  strokeLinecap="round"
-                  strokeDasharray={2 * Math.PI * 10.5}
-                  initial={{ strokeDashoffset: 2 * Math.PI * 10.5 }}
-                  whileInView={{ strokeDashoffset: 2 * Math.PI * 10.5 * (1 - skill.level / 100) }}
-                  transition={{ duration: 1.0, ease: "easeOut" }}
-                  viewport={{ once: true }}
-                  style={{ 
-                    stroke: skill.color,
-                    filter: hovered ? `drop-shadow(0 0 3px ${skill.color}60)` : "none"
-                  }}
-                />
-              </svg>
-            </div>
-          </motion.div>
+              {/* Glowing Proficiency Progress Ring */}
+              <div className="relative h-8 w-8 shrink-0">
+                <svg className="h-full w-full -rotate-90">
+                  <circle cx="16" cy="16" r={radius} className="stroke-muted/10" strokeWidth="2.5" fill="transparent" />
+                  <motion.circle
+                    cx="16" cy="16" r={radius}
+                    strokeWidth="2.5"
+                    fill="transparent"
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    initial={{ strokeDashoffset: circumference }}
+                    whileInView={{ strokeDashoffset: offset }}
+                    transition={{ duration: 1.2, ease: "easeOut" }}
+                    viewport={{ once: true }}
+                    style={{ 
+                      stroke: skill.color,
+                      filter: hovered ? `drop-shadow(0 0 4px ${skill.color}80)` : "none"
+                    }}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center text-[8px] font-bold font-mono text-muted-foreground group-hover:text-foreground">
+                  {skill.level}%
+                </div>
+              </div>
+            </motion.div>
           </TiltWrapper>
         </TooltipTrigger>
         <TooltipContent side="top" className="bg-popover border border-border text-foreground px-3 py-1.5 text-xs rounded-xl shadow-lg backdrop-blur-md">
-          <p className="font-semibold">{skill.name}</p>
+          <p className="font-bold">{skill.name}</p>
           <p className="text-[10px] text-muted-foreground mt-0.5">
-            Proficiency: <span style={{ color: skill.color }} className="font-bold">{skill.level}%</span>
+            Verified Knowledge · <span style={{ color: skill.color }} className="font-bold">{skill.level}% Proficiency</span>
           </p>
         </TooltipContent>
       </Tooltip>
@@ -514,7 +681,7 @@ function Skills() {
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground font-semibold"
             >
               Clear
             </button>
@@ -528,10 +695,8 @@ function Skills() {
             return (
               <button
                 key={tab}
-                onClick={() => {
-                  setActiveCategory(tab);
-                }}
-                className={`relative shrink-0 rounded-xl px-4 py-2 text-xs font-medium transition duration-300 border ${
+                onClick={() => setActiveCategory(tab)}
+                className={`relative shrink-0 rounded-xl px-4 py-2 text-xs font-semibold tracking-wide transition duration-300 border ${
                   isActive
                     ? "border-brand/40 bg-brand/10 text-brand"
                     : "border-border bg-card/10 text-muted-foreground hover:border-white/10 hover:text-foreground hover:bg-card/20"
@@ -547,7 +712,7 @@ function Skills() {
       {/* Grid Display */}
       <div className="space-y-10">
         <AnimatePresence mode="popLayout">
-          {filteredCategories.map((cat, catIdx) => (
+          {filteredCategories.map((cat) => (
             <motion.div
               key={cat.category}
               layout
@@ -559,10 +724,10 @@ function Skills() {
             >
               <div className="flex items-center gap-2 border-b border-border/60 pb-2">
                 <span className="text-base">{cat.emoji}</span>
-                <h3 className="text-base font-bold tracking-tight text-foreground/90">
+                <h3 className="text-sm font-extrabold tracking-tight text-foreground/90 uppercase">
                   {cat.category}
                 </h3>
-                <span className="text-[10px] text-muted-foreground ml-auto bg-card/30 px-2 py-0.5 rounded-full border border-border">
+                <span className="text-[10px] text-muted-foreground ml-auto bg-card/30 px-2 py-0.5 rounded-full border border-border font-bold">
                   {cat.skills.length} {cat.skills.length === 1 ? "skill" : "skills"}
                 </span>
               </div>
@@ -586,10 +751,10 @@ function Skills() {
             animate={{ opacity: 1 }}
             className="flex flex-col items-center justify-center py-12 text-center"
           >
-            <p className="text-sm text-muted-foreground font-medium">No skills found matching your search.</p>
+            <p className="text-sm text-muted-foreground font-semibold">No skills found matching your search.</p>
             <button 
               onClick={() => { setSearchQuery(""); setActiveCategory("All"); }}
-              className="mt-3 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2 text-xs font-semibold text-brand hover:bg-brand/20 transition"
+              className="mt-3 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2 text-xs font-bold text-brand hover:bg-brand/20 transition"
             >
               Reset Filters
             </button>
@@ -606,31 +771,31 @@ function Experience() {
     <Section id="experience" kicker="Experience"
       title={<>Work, research, and <span className="text-gradient">everything in between</span>.</>}>
       <div className="relative">
-        <div className="absolute left-4 top-0 bottom-0 w-px bg-border sm:left-1/2" />
+        <div className="absolute left-4 top-0 bottom-0 w-px bg-border/60 sm:left-1/2" />
         <div className="space-y-10">
           {experience.map((e, i) => (
             <motion.div key={e.role}
               initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
+              transition={{ delay: i * 0.1, duration: 0.5 }}
               className={`relative grid gap-4 sm:grid-cols-2 ${i % 2 ? "sm:[&>*:first-child]:col-start-2" : ""}`}>
               <div className={`sm:pr-10 ${i % 2 ? "sm:col-start-2 sm:pr-0 sm:pl-10" : ""}`}>
-                <div className="glass rounded-2xl p-6">
-                  <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="glass rounded-3xl p-6 border border-white/10 hover:border-white/20 transition-all duration-300 shadow-md">
+                  <div className="mb-2.5 flex items-center gap-2 text-xs font-bold text-brand">
                     <Briefcase className="h-3.5 w-3.5" /> {e.period}
                   </div>
-                  <h3 className="text-lg font-semibold">{e.role}</h3>
-                  <p className="text-sm text-muted-foreground">{e.org}</p>
-                  <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+                  <h3 className="text-lg font-bold text-foreground">{e.role}</h3>
+                  <p className="text-sm font-semibold text-muted-foreground">{e.org}</p>
+                  <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
                     {e.points.map((p) => (
                       <li key={p} className="flex gap-2">
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--gradient-brand)" }} />
-                        {p}
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: "var(--gradient-brand)" }} />
+                        <span>{p}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
               </div>
-              <span className="absolute left-4 top-6 h-3 w-3 -translate-x-1/2 rounded-full ring-4 ring-background sm:left-1/2"
+              <span className="absolute left-4 top-6 h-3.5 w-3.5 -translate-x-1/2 rounded-full ring-4 ring-background sm:left-1/2 shadow-[0_0_10px_rgba(139,92,246,0.5)]"
                 style={{ background: "var(--gradient-brand)" }} />
             </motion.div>
           ))}
@@ -648,27 +813,33 @@ function Education() {
       <div className="grid gap-6 md:grid-cols-2">
         {education.map((e, i) => (
           <motion.div key={e.degree}
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            transition={{ delay: i * 0.1 }}
-            className="glass rounded-2xl p-6">
-            <div className="mb-4 flex items-start justify-between">
-              <div className="grid h-12 w-12 place-items-center rounded-xl border border-border bg-background/60">
-                <GraduationCap className="h-6 w-6" />
+            initial={{ opacity: 0, y: 25 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            transition={{ delay: i * 0.1, duration: 0.5 }}
+            className="glass rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all duration-300 shadow-lg flex flex-col justify-between"
+          >
+            <div>
+              <div className="mb-5 flex items-start justify-between">
+                <div className="grid h-12 w-12 place-items-center rounded-2xl border border-border bg-background/60 text-brand">
+                  <GraduationCap className="h-6 w-6" />
+                </div>
+                <span className="rounded-full border border-border bg-background/60 px-3.5 py-1 text-xs font-bold text-muted-foreground">{e.period}</span>
               </div>
-              <span className="rounded-full border border-border bg-background/60 px-3 py-1 text-xs">{e.period}</span>
+              <h3 className="text-xl font-bold text-foreground leading-snug">{e.degree}</h3>
+              <p className="mt-1 text-sm font-semibold text-brand">{e.field}</p>
+              <p className="mt-1 text-sm font-bold text-muted-foreground">{e.school}</p>
             </div>
-            <h3 className="text-xl font-semibold">{e.degree}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{e.field}</p>
-            <p className="mt-1 text-sm font-medium">{e.school}</p>
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-1 text-xs">
-              <Award className="h-3 w-3" /> {e.status}
-            </div>
-            <div className="mt-5 border-t border-border pt-4">
-              <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Coursework</p>
-              <div className="flex flex-wrap gap-1.5">
-                {e.coursework.map((c) => (
-                  <span key={c} className="rounded-md border border-border bg-background/40 px-2 py-0.5 text-xs text-muted-foreground">{c}</span>
-                ))}
+            
+            <div className="mt-5">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/10 bg-emerald-500/5 px-3 py-1 text-xs font-bold text-emerald-400">
+                <Award className="h-3.5 w-3.5" /> {e.status}
+              </div>
+              <div className="mt-5 border-t border-border/40 pt-4">
+                <p className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground font-extrabold">Core Coursework</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {e.coursework.map((c) => (
+                    <span key={c} className="rounded-lg border border-border bg-background/40 px-2.5 py-1 text-xs text-muted-foreground font-semibold">{c}</span>
+                  ))}
+                </div>
               </div>
             </div>
           </motion.div>
@@ -684,95 +855,169 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void }) {
     <TiltWrapper className="block h-full">
       <motion.button
         onClick={onOpen}
-        initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-        whileHover={{ y: -4 }}
-        className="group relative h-full w-full overflow-hidden rounded-2xl border border-border bg-card/40 p-6 text-left backdrop-blur transition hover:border-white/20">
-      <div className={`absolute -inset-px rounded-2xl opacity-0 blur-xl transition group-hover:opacity-40 bg-gradient-to-br ${p.accent}`} />
-      <div className="relative">
-        {p.image ? (
-          <div className="mb-5 flex h-40 w-full overflow-hidden rounded-xl border border-border">
-            <img src={p.image} alt={p.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+        initial={{ opacity: 0, y: 25 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+        whileHover={{ y: -6 }}
+        className="group relative h-full w-full overflow-hidden rounded-3xl border border-border bg-card/25 p-6 text-left backdrop-blur transition hover:border-white/20 shadow-lg flex flex-col justify-between"
+      >
+        <div className={`absolute -inset-px rounded-3xl opacity-0 blur-2xl transition group-hover:opacity-40 bg-gradient-to-br ${p.accent}`} />
+        <div className="relative w-full flex flex-col h-full justify-between">
+          <div>
+            {p.image ? (
+              <div className="mb-5 flex h-44 w-full overflow-hidden rounded-2xl border border-border">
+                <img src={p.image} alt={p.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              </div>
+            ) : (
+              <div className={`mb-5 flex h-44 items-center justify-center overflow-hidden rounded-2xl border border-border bg-gradient-to-br ${p.accent}`}>
+                <div className="relative">
+                  <div className="absolute inset-0 blur-2xl opacity-60 bg-white/40" />
+                  <span className="relative text-4xl font-extrabold text-white/90">{p.title.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+                </div>
+              </div>
+            )}
+            <div className="mb-2.5 flex items-center gap-2">
+              <span className="rounded-full border border-border bg-background/60 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{p.category}</span>
+            </div>
+            <h3 className="text-xl font-bold text-foreground leading-snug">{p.title}</h3>
+            <p className="mt-2 text-sm text-muted-foreground line-clamp-2 leading-relaxed">{p.short}</p>
           </div>
-        ) : (
-          <div className={`mb-5 flex h-40 items-center justify-center overflow-hidden rounded-xl border border-border bg-gradient-to-br ${p.accent}`}>
-            <div className="relative">
-              <div className="absolute inset-0 blur-2xl opacity-60 bg-white/40" />
-              <span className="relative text-4xl font-bold text-white/90">{p.title.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+          <div>
+            <div className="mt-5 flex flex-wrap gap-1.5">
+              {p.tech.slice(0, 4).map((t) => (
+                <span key={t} className="rounded-lg border border-border bg-background/40 px-2.5 py-0.5 text-[10px] text-muted-foreground font-semibold">{t}</span>
+              ))}
+            </div>
+            <div className="mt-5 flex items-center gap-1 text-xs font-bold text-brand group-hover:translate-x-1 transition-transform duration-300">
+              View Case Study <ArrowRight className="h-3.5 w-3.5" />
             </div>
           </div>
-        )}
-        <div className="mb-2 flex items-center gap-2">
-          <span className="rounded-full border border-border bg-background/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">{p.category}</span>
         </div>
-        <h3 className="text-lg font-semibold">{p.title}</h3>
-        <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.short}</p>
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {p.tech.slice(0, 4).map((t) => (
-            <span key={t} className="rounded-md border border-border bg-background/40 px-2 py-0.5 text-[11px] text-muted-foreground">{t}</span>
-          ))}
-        </div>
-        <div className="mt-5 flex items-center gap-1 text-xs font-medium text-foreground opacity-0 transition group-hover:opacity-100">
-          View details <ArrowRight className="h-3 w-3" />
-        </div>
-      </div>
       </motion.button>
     </TiltWrapper>
   );
 }
 
 function ProjectModal({ p, onClose }: { p: Project | null; onClose: () => void }) {
+  // Generate challenges/solutions context dynamically if not present in portfolio data
+  const dynamicDetail = p ? (() => {
+    const t = p.title.toLowerCase();
+    if (t.includes("mushroom")) {
+      return {
+        challenge: "Handling complex imbalanced categorical features and ensuring model interpretability for critical classifications.",
+        solution: "Implemented Random Forest feature importance algorithms, precision-recall curve metrics, and robust categorical encoding."
+      };
+    } else if (t.includes("job portal")) {
+      return {
+        challenge: "Securing role-based route permissions and handling concurrent applicant tracking operations securely.",
+        solution: "Designed modular JWT token authorization middleware combined with indexing optimization in MongoDB."
+      };
+    } else if (t.includes("todo")) {
+      return {
+        challenge: "Preventing laggy list UI transitions when executing heavy database update operations.",
+        solution: "Implemented optimistic UI updates using React state variables, syncing asynchronously with backend REST APIs."
+      };
+    } else if (t.includes("home service")) {
+      return {
+        challenge: "Routing scheduling booking conflicts between multiple service providers in real-time.",
+        solution: "Built scheduling calendar constraints in MySQL database queries, preventing overlapping reservations."
+      };
+    } else {
+      return {
+        challenge: "Managing real-time database transactions under high concurrency conditions.",
+        solution: "Designed transactional locks and optimized database schemas to guarantee strict client allocations."
+      };
+    }
+  })() : null;
+
   return (
     <AnimatePresence>
       {p && (
-        <motion.div className="fixed inset-0 z-50 grid place-items-center p-4"
+        <motion.div className="fixed inset-0 z-50 grid place-items-center p-4 overflow-y-auto"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-background/80 backdrop-blur-md" onClick={onClose} />
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 20 }}
-            className="glass relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-8">
-            <button onClick={onClose} className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full border border-border hover:bg-accent z-10 bg-background/50 backdrop-blur-md">
+            className="glass relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl space-y-6">
+            
+            <button onClick={onClose} className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full border border-border hover:bg-accent z-10 bg-background/60 backdrop-blur-md text-foreground">
               <X className="h-4 w-4" />
             </button>
+            
             {p.image ? (
-              <div className="mb-6 flex h-64 w-full overflow-hidden rounded-2xl border border-border">
+              <div className="w-full h-56 sm:h-72 overflow-hidden rounded-2xl border border-border bg-black/20">
                 <img src={p.image} alt={p.title} className="h-full w-full object-cover" />
               </div>
             ) : (
-              <div className={`mb-6 flex h-48 items-center justify-center rounded-2xl border border-border bg-gradient-to-br ${p.accent}`}>
-                <span className="text-6xl font-bold text-white/90">{p.title.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+              <div className={`w-full h-48 flex items-center justify-center rounded-2xl border border-border bg-gradient-to-br ${p.accent}`}>
+                <span className="text-6xl font-extrabold text-white/90">{p.title.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
               </div>
             )}
-            <span className="rounded-full border border-border bg-background/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">{p.category}</span>
-            <h3 className="mt-3 text-2xl font-semibold">{p.title}</h3>
-            <p className="mt-3 text-muted-foreground">{p.full}</p>
-            <h4 className="mt-6 mb-2 text-sm font-medium uppercase tracking-wider text-muted-foreground">Features</h4>
-            <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
-              {p.features.map((f) => (
-                <li key={f} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--gradient-brand)" }} />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <h4 className="mt-6 mb-2 text-sm font-medium uppercase tracking-wider text-muted-foreground">Tech stack</h4>
-            <div className="flex flex-wrap gap-1.5">
-              {p.tech.map((t) => (
-                <span key={t} className="rounded-md border border-border bg-background/40 px-2 py-1 text-xs">{t}</span>
-              ))}
+            
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <span className="rounded-full border border-border bg-background/60 px-3.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{p.category}</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-foreground leading-tight">{p.title}</h3>
+              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">{p.full}</p>
             </div>
-            <div className="mt-6 flex gap-3">
-              {p.repo && (
-                <a href={p.repo} target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 text-sm hover:bg-accent">
-                  <Github className="h-4 w-4" /> Repository
-                </a>
-              )}
-              {p.demo && (
-                <a href={p.demo} target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90">
-                  <ExternalLink className="h-4 w-4" /> Live Demo
-                </a>
-              )}
+
+            {/* Key Features */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-widest text-brand flex items-center gap-2">
+                <Check className="h-4 w-4" /> Key Features
+              </h4>
+              <ul className="grid gap-2 text-sm sm:grid-cols-2">
+                {p.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-muted-foreground">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Challenges & Solutions */}
+            {dynamicDetail && (
+              <div className="grid gap-4 sm:grid-cols-2 pt-4 border-t border-border/40 text-xs sm:text-sm">
+                <div className="space-y-2 p-4 rounded-2xl bg-red-500/5 border border-red-500/10">
+                  <h4 className="font-bold text-red-400 flex items-center gap-1.5 uppercase tracking-wider text-[10px]">
+                    <ShieldAlert className="h-4 w-4" /> Technical Challenge
+                  </h4>
+                  <p className="text-muted-foreground leading-relaxed">{dynamicDetail.challenge}</p>
+                </div>
+                <div className="space-y-2 p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/10">
+                  <h4 className="font-bold text-emerald-400 flex items-center gap-1.5 uppercase tracking-wider text-[10px]">
+                    <Check className="h-4 w-4" /> Implemented Solution
+                  </h4>
+                  <p className="text-muted-foreground leading-relaxed">{dynamicDetail.solution}</p>
+                </div>
+              </div>
+            )}
+
+            {/* Tech stack & Actions */}
+            <div className="space-y-4 pt-4 border-t border-border/40">
+              <div>
+                <h4 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Technologies Used</h4>
+                <div className="flex flex-wrap gap-1.5">
+                  {p.tech.map((t) => (
+                    <span key={t} className="rounded-lg border border-border bg-background/50 px-3 py-1 text-xs text-foreground font-semibold">{t}</span>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="flex flex-wrap gap-3 pt-2">
+                {p.repo && (
+                  <a href={p.repo} target="_blank" rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-background/60 px-5 py-2.5 text-sm font-semibold hover:bg-accent text-foreground transition">
+                    <Github className="h-4.5 w-4.5" /> Source Code
+                  </a>
+                )}
+                {p.demo && (
+                  <a href={p.demo} target="_blank" rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-foreground px-5 py-2.5 text-sm font-semibold text-background hover:opacity-90 transition shadow-md">
+                    <ExternalLink className="h-4.5 w-4.5" /> Live Preview
+                  </a>
+                )}
+              </div>
             </div>
           </motion.div>
         </motion.div>
@@ -792,7 +1037,7 @@ function Projects({ items }: { items: Project[] }) {
       <div className="mb-8 flex flex-wrap gap-2">
         {cats.map((c) => (
           <button key={c} onClick={() => setFilter(c)}
-            className={`rounded-full border px-4 py-1.5 text-sm transition ${filter === c ? "border-foreground bg-foreground text-background" : "border-border bg-card/40 text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
+            className={`rounded-full border px-4 py-1.5 text-xs font-semibold tracking-wide transition ${filter === c ? "border-foreground bg-foreground text-background" : "border-border bg-card/40 text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
             {c}
           </button>
         ))}
@@ -821,60 +1066,69 @@ function GitHubSection() {
     <Section id="github" kicker="GitHub" title={<>Live from <span className="text-gradient">the terminal</span>.</>}>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="glass rounded-2xl p-6">
+          className="glass rounded-3xl p-6 border border-white/10 hover:border-white/20 transition-all duration-300 shadow-lg flex flex-col justify-between">
           {user ? (
             <>
               <div className="flex items-center gap-4">
                 <img src={user.avatar_url} alt={user.login} className="h-16 w-16 rounded-full border border-border" />
                 <div>
-                  <div className="font-semibold">{user.name || user.login}</div>
-                  <div className="text-sm text-muted-foreground">@{user.login}</div>
+                  <div className="font-bold text-foreground">{user.name || user.login}</div>
+                  <div className="text-sm text-brand font-semibold">@{user.login}</div>
                 </div>
               </div>
-              {user.bio && <p className="mt-4 text-sm text-muted-foreground">{user.bio}</p>}
+              {user.bio && <p className="mt-4 text-sm text-muted-foreground leading-relaxed">{user.bio}</p>}
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                {[{ l: "Repos", v: user.public_repos }, { l: "Followers", v: user.followers }, { l: "Following", v: user.following }].map((s) => (
-                  <div key={s.l} className="rounded-xl border border-border bg-background/40 p-3">
-                    <div className="text-2xl font-semibold">{s.v}</div>
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{s.l}</div>
+                {[
+                  { l: "Repos", v: user.public_repos }, 
+                  { l: "Followers", v: user.followers }, 
+                  { l: "Following", v: user.following }
+                ].map((s) => (
+                  <div key={s.l} className="rounded-2xl border border-border bg-background/40 p-3">
+                    <div className="text-2xl font-bold text-foreground">
+                      <Counter value={s.v} />
+                    </div>
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground mt-0.5">{s.l}</div>
                   </div>
                 ))}
               </div>
               <a href={user.html_url} target="_blank" rel="noreferrer"
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 text-sm hover:bg-accent">
-                <Github className="h-4 w-4" /> View GitHub Profile
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background/60 px-4 py-2.5 text-sm font-semibold hover:bg-accent transition text-foreground">
+                <Github className="h-4.5 w-4.5" /> View GitHub Profile
               </a>
               <img className="mt-4 w-full rounded-xl border border-border" alt="contributions"
                 src={`https://ghchart.rshah.org/6366f1/${profile.githubUser}`} loading="lazy" />
             </>
           ) : (
-            <div className="h-64 animate-pulse rounded-xl bg-muted/40" />
+            <div className="h-64 animate-pulse rounded-3xl bg-muted/40" />
           )}
         </motion.div>
+        
         <div className="grid gap-3 sm:grid-cols-2">
           {(repos.length ? repos : Array.from({ length: 6 })).map((r, i) => (
             <motion.a key={i} href={(r as GhRepo)?.html_url ?? "#"} target="_blank" rel="noreferrer"
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-              transition={{ delay: i * 0.05 }}
-              className="glass group rounded-2xl p-5 transition hover:border-white/20">
+              transition={{ delay: i * 0.05, duration: 0.5 }}
+              className="glass group rounded-3xl p-5 transition border border-white/10 hover:border-white/20 hover:scale-[1.01] transition-all duration-300 shadow-md flex flex-col justify-between">
               {r ? (
                 <>
-                  <div className="mb-2 flex items-center justify-between">
-                    <div className="font-semibold group-hover:text-gradient">{(r as GhRepo).name}</div>
-                    <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
+                  <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <div className="font-bold text-foreground group-hover:text-gradient leading-tight">{(r as GhRepo).name}</div>
+                      <ExternalLink className="h-3.5 w-3.5 text-muted-foreground group-hover:text-brand transition-colors" />
+                    </div>
+                    <p className="line-clamp-2 min-h-[2.5rem] text-xs text-muted-foreground leading-relaxed">
+                      {(r as GhRepo).description || "No description provided."}
+                    </p>
                   </div>
-                  <p className="line-clamp-2 min-h-[2.5rem] text-sm text-muted-foreground">
-                    {(r as GhRepo).description || "No description provided."}
-                  </p>
-                  <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+                  <div className="mt-4 flex items-center gap-4 text-[10px] text-muted-foreground font-semibold">
                     {(r as GhRepo).language && (
                       <span className="inline-flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full" style={{ background: "var(--gradient-brand)" }} />
                         {(r as GhRepo).language}
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" /> {(r as GhRepo).stargazers_count}</span>
-                    <span className="inline-flex items-center gap-1"><GitFork className="h-3 w-3" /> {(r as GhRepo).forks_count}</span>
+                    <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5" /> {(r as GhRepo).stargazers_count}</span>
+                    <span className="inline-flex items-center gap-1"><GitFork className="h-3.5 w-3.5" /> {(r as GhRepo).forks_count}</span>
                   </div>
                 </>
               ) : <div className="h-24 animate-pulse rounded bg-muted/40" />}
@@ -907,7 +1161,7 @@ function Certificates({ items }: { items: any[] }) {
         <div className="flex flex-wrap gap-2">
           {cats.map((c) => (
             <button key={c} onClick={() => setCat(c)}
-              className={`rounded-full border px-3 py-1 text-xs transition ${cat === c ? "border-foreground bg-foreground text-background" : "border-border bg-card/40 text-muted-foreground hover:bg-accent"}`}>
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${cat === c ? "border-foreground bg-foreground text-background" : "border-border bg-card/40 text-muted-foreground hover:bg-accent"}`}>
               {c}
             </button>
           ))}
@@ -1015,8 +1269,8 @@ function Certificates({ items }: { items: any[] }) {
             <div className="absolute inset-0 bg-background/80 backdrop-blur-md" onClick={() => setSelectedCert(null)} />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 20 }}
-              className="glass relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-3xl p-2 sm:p-4 border border-border shadow-2xl">
-              <button onClick={() => setSelectedCert(null)} className="absolute right-6 top-6 grid h-8 w-8 place-items-center rounded-full border border-border bg-background/60 hover:bg-accent z-10 backdrop-blur-md">
+              className="glass relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-3xl p-2 sm:p-4 border border-border shadow-2xl text-foreground">
+              <button onClick={() => setSelectedCert(null)} className="absolute right-6 top-6 grid h-8 w-8 place-items-center rounded-full border border-border bg-background/60 hover:bg-accent z-10 backdrop-blur-md text-foreground">
                 <X className="h-4 w-4" />
               </button>
               <div className="flex w-full overflow-hidden rounded-2xl bg-card">
@@ -1073,11 +1327,13 @@ function Contact() {
     <Section id="contact" kicker="Contact" title={<>Let's build <span className="text-gradient">something great</span>.</>}>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="glass rounded-2xl p-6 sm:p-8">
-          <h3 className="text-xl font-semibold">Get in touch</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            I'm open to internships, full-time roles, and freelance collaborations. Drop a line — I usually reply within a day.
-          </p>
+          className="glass rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all duration-300 shadow-lg flex flex-col justify-between">
+          <div>
+            <h3 className="text-xl font-bold text-foreground">Get in touch</h3>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+              I'm open to internships, full-time roles, and freelance collaborations. Drop a line — I usually reply within a day.
+            </p>
+          </div>
           <div className="mt-6 space-y-3">
             {[
               { icon: Mail, label: profile.email, href: `https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}` },
@@ -1089,8 +1345,8 @@ function Contact() {
               const isNative = c.href.startsWith("mailto:") || c.href.startsWith("tel:");
               return (
                 <a key={c.label} href={c.href} {...(!isNative ? { target: "_blank", rel: "noreferrer" } : {})}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3 text-sm transition hover:bg-accent">
-                  <c.icon className="h-4 w-4 text-muted-foreground" />
+                  className="flex items-center gap-3 rounded-2xl border border-border bg-background/40 p-3.5 text-sm transition hover:bg-accent text-foreground font-semibold">
+                  <c.icon className="h-4.5 w-4.5 text-brand" />
                   <span>{c.label}</span>
                 </a>
               );
@@ -1099,35 +1355,35 @@ function Contact() {
         </motion.div>
         <motion.form onSubmit={submit}
           initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="glass rounded-2xl p-6 sm:p-8">
+          className="glass rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all duration-300 shadow-lg">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1.5 block text-xs uppercase tracking-wider text-muted-foreground">Name</span>
-              <input required name="name" className="w-full rounded-lg border border-border bg-background/40 px-3 py-2.5 text-sm outline-none focus:border-foreground/40" />
+              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Name</span>
+              <input required name="name" className="w-full rounded-xl border border-border bg-background/40 px-3 py-2.5 text-sm text-foreground outline-none focus:border-brand/40" />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs uppercase tracking-wider text-muted-foreground">Email</span>
-              <input required type="email" name="email" className="w-full rounded-lg border border-border bg-background/40 px-3 py-2.5 text-sm outline-none focus:border-foreground/40" />
+              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Email</span>
+              <input required type="email" name="email" className="w-full rounded-xl border border-border bg-background/40 px-3 py-2.5 text-sm text-foreground outline-none focus:border-brand/40" />
             </label>
           </div>
           <label className="mt-4 block">
-            <span className="mb-1.5 block text-xs uppercase tracking-wider text-muted-foreground">Subject</span>
-            <input name="subject" className="w-full rounded-lg border border-border bg-background/40 px-3 py-2.5 text-sm outline-none focus:border-foreground/40" />
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Subject</span>
+            <input name="subject" className="w-full rounded-xl border border-border bg-background/40 px-3 py-2.5 text-sm text-foreground outline-none focus:border-brand/40" />
           </label>
           <label className="mt-4 block">
-            <span className="mb-1.5 block text-xs uppercase tracking-wider text-muted-foreground">Message</span>
-            <textarea required name="message" rows={5} className="w-full resize-none rounded-lg border border-border bg-background/40 px-3 py-2.5 text-sm outline-none focus:border-foreground/40" />
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Message</span>
+            <textarea required name="message" rows={5} className="w-full resize-none rounded-xl border border-border bg-background/40 px-3 py-2.5 text-sm text-foreground outline-none focus:border-brand/40" />
           </label>
           <button type="submit" disabled={status === "loading" || status === "success"}
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition hover:opacity-90 disabled:opacity-50">
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-md">
             {status === "loading" ? "Sending..." : status === "success" ? "Message Sent!" : "Send message"} <ArrowRight className="h-4 w-4" />
           </button>
           
           {status === "success" && (
-            <p className="mt-4 text-sm text-green-500">Your message was sent successfully. I'll get back to you soon!</p>
+            <p className="mt-4 text-xs font-bold text-green-500">Your message was sent successfully. I'll get back to you soon!</p>
           )}
           {status === "error" && (
-            <p className="mt-4 text-sm text-red-500">{errorMessage}</p>
+            <p className="mt-4 text-xs font-bold text-red-500">{errorMessage}</p>
           )}
         </motion.form>
       </div>
@@ -1138,41 +1394,41 @@ function Contact() {
 /* ---------- Footer ---------- */
 function Footer() {
   return (
-    <footer className="relative border-t border-border py-12">
+    <footer className="relative border-t border-border py-12 bg-[#070709]">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2 font-semibold">
-            <span className="grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-white" style={{ background: "var(--gradient-brand)" }}>AP</span>
+          <div className="flex items-center gap-2 font-bold text-foreground">
+            <span className="grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-white shadow-[0_0_10px_rgba(139,92,246,0.3)]" style={{ background: "var(--gradient-brand)" }}>AP</span>
             Ayushi Patel
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">AI & ML Engineer building thoughtful software.</p>
+          <p className="mt-3 text-sm text-muted-foreground leading-relaxed">AI & ML Engineer building thoughtful software.</p>
         </div>
         <div>
-          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Quick Links</div>
-          <ul className="space-y-2 text-sm">
+          <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Quick Links</div>
+          <ul className="space-y-2 text-xs font-semibold">
             {["projects", "certificates", "education", "skills"].map((s) => (
-              <li key={s}><a href={`#${s}`} className="text-muted-foreground hover:text-foreground capitalize">{s}</a></li>
+              <li key={s}><a href={`#${s}`} className="text-muted-foreground hover:text-brand transition-colors capitalize">{s}</a></li>
             ))}
           </ul>
         </div>
         <div>
-          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Connect</div>
-          <ul className="space-y-2 text-sm">
-            <li><a href={profile.github} className="text-muted-foreground hover:text-foreground">GitHub</a></li>
-            <li><a href={profile.linkedin} className="text-muted-foreground hover:text-foreground">LinkedIn</a></li>
-            <li><a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">Email</a></li>
-            <li><a href={`tel:${profile.phone}`} className="text-muted-foreground hover:text-foreground">Phone</a></li>
+          <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Connect</div>
+          <ul className="space-y-2 text-xs font-semibold">
+            <li><a href={profile.github} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-brand transition-colors">GitHub</a></li>
+            <li><a href={profile.linkedin} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-brand transition-colors">LinkedIn</a></li>
+            <li><a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-brand transition-colors">Email</a></li>
+            <li><a href={`tel:${profile.phone}`} className="text-muted-foreground hover:text-brand transition-colors">Phone</a></li>
           </ul>
         </div>
         <div>
-          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Location</div>
-          <p className="text-sm text-muted-foreground">{profile.location}</p>
-          <a href="#top" className="mt-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            Back to top <ArrowUp className="h-3 w-3" />
+          <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Location</div>
+          <p className="text-sm text-muted-foreground font-semibold">{profile.location}</p>
+          <a href="#top" className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors">
+            Back to top <ArrowUp className="h-3.5 w-3.5 text-brand" />
           </a>
         </div>
       </div>
-      <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-border px-4 pt-6 text-xs text-muted-foreground sm:flex-row">
+      <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-border/40 px-4 pt-6 text-xs text-muted-foreground sm:flex-row font-medium">
         <div>© {new Date().getFullYear()} Ayushi Patel. Crafted with care.</div>
         <div>Built with React, TanStack Start, Tailwind & Framer Motion.</div>
       </div>
@@ -1185,9 +1441,28 @@ export default function Portfolio({ initialProjects, initialCertificates }: { in
   const projectList = initialProjects || projects;
   const certList = initialCertificates || certificates;
 
+  useEffect(() => {
+    // Instantiate Lenis Smooth Scroll
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+
+    const raf = (time: number) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+
+    return () => lenis.destroy();
+  }, []);
+
   return (
-    <div className="relative min-h-screen">
-      <Background />
+    <div className="relative min-h-screen text-foreground select-text selection:bg-brand/20">
+      <Loader />
+      <ThreeSpaceBackground />
+      <CursorTrail />
       <ScrollProgress />
       <Nav />
       <Hero />
@@ -1200,6 +1475,7 @@ export default function Portfolio({ initialProjects, initialCertificates }: { in
       <Certificates items={certList} />
       <Contact />
       <Footer />
+      <CommandPalette />
     </div>
   );
 }

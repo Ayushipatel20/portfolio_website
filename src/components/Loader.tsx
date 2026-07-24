@@ -2,22 +2,38 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Loader() {
+  const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Only run on first load for the session
+    // Only run on first load for the session to prevent annoying redirects
     const hasLoaded = sessionStorage.getItem("portfolio_loaded");
     if (hasLoaded) {
       setLoading(false);
       return;
     }
 
-    const timer = setTimeout(() => {
-      setLoading(false);
-      sessionStorage.setItem("portfolio_loaded", "true");
-    }, 1800);
+    // Smooth count-up progression
+    let start = 0;
+    const duration = 1600; // 1.6s
+    const intervalTime = 16;
+    const totalSteps = duration / intervalTime;
+    
+    const timer = setInterval(() => {
+      start += 1;
+      const progressVal = Math.min(Math.round((start / totalSteps) * 100), 100);
+      setProgress(progressVal);
 
-    return () => clearTimeout(timer);
+      if (start >= totalSteps) {
+        clearInterval(timer);
+        setTimeout(() => {
+          setLoading(false);
+          sessionStorage.setItem("portfolio_loaded", "true");
+        }, 300);
+      }
+    }, intervalTime);
+
+    return () => clearInterval(timer);
   }, []);
 
   return (
@@ -26,27 +42,63 @@ export default function Loader() {
         <motion.div
           key="loader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, filter: "blur(5px)" }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          className="fixed inset-0 z-[100] grid place-items-center bg-background"
+          exit={{ opacity: 0, filter: "blur(8px)", y: -20 }}
+          transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#070709]"
         >
-          <div className="flex flex-col items-center gap-6">
-            <motion.div 
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: [0.95, 1.05, 0.95], opacity: 1 }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-              className="grid h-20 w-20 place-items-center rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md shadow-[0_0_30px_rgba(255,255,255,0.03)]"
-            >
-              <span className="text-3xl font-bold tracking-tighter" style={{ background: "var(--gradient-brand)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                AP
+          {/* Decorative Glowing Backdrop */}
+          <div className="absolute h-[350px] w-[350px] rounded-full bg-brand/10 blur-[80px] animate-pulse" />
+          <div className="absolute h-[250px] w-[250px] rounded-full bg-brand-3/5 blur-[100px] animate-pulse delay-700" />
+
+          <div className="relative flex flex-col items-center gap-8">
+            {/* Spinning Aura Frame */}
+            <div className="relative h-28 w-28 flex items-center justify-center">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-0 rounded-full border border-white/5 border-t-brand"
+                style={{ padding: 2 }}
+              />
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-2 rounded-full border border-dashed border-white/5 border-r-brand-2"
+              />
+
+              {/* Logo Initials */}
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+                className="grid h-20 w-20 place-items-center rounded-full border border-white/10 bg-white/[0.02] backdrop-blur-xl shadow-[0_0_40px_rgba(139,92,246,0.1)]"
+              >
+                <span 
+                  className="text-3xl font-bold tracking-tighter text-gradient"
+                >
+                  AP
+                </span>
+              </motion.div>
+            </div>
+
+            {/* Progress Percentage Counter */}
+            <div className="flex flex-col items-center gap-1.5 z-10">
+              <motion.span 
+                className="text-4xl font-bold font-mono tracking-tight text-white/90"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              >
+                {progress}%
+              </motion.span>
+              <div className="h-[2px] w-32 rounded-full bg-white/5 overflow-hidden">
+                <motion.div 
+                  className="h-full bg-gradient-to-r from-brand to-brand-3"
+                  style={{ width: `${progress}%` }}
+                  transition={{ ease: "easeOut" }}
+                />
+              </div>
+              <span className="text-[10px] uppercase tracking-widest text-muted-foreground mt-2 font-medium">
+                Initializing Environment
               </span>
-            </motion.div>
-            
-            <div className="flex items-center gap-1.5 text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              <span>Loading</span>
-              <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.5, repeat: Infinity, delay: 0 }}>.</motion.span>
-              <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.5, repeat: Infinity, delay: 0.2 }}>.</motion.span>
-              <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.5, repeat: Infinity, delay: 0.4 }}>.</motion.span>
             </div>
           </div>
         </motion.div>

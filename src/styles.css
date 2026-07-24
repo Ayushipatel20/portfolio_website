@@ -116,6 +116,39 @@
   }
   ::selection { background: oklch(0.72 0.18 265 / 0.4); color: white; }
   h1, h2, h3, h4 { letter-spacing: -0.02em; }
+
+  /* Lenis smooth scroll */
+  html.lenis, html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overflow: clip;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+  .lenis.lenis-scrolling iframe {
+    pointer-events: none;
+  }
+
+  /* Custom Premium Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #070709;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.25);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 92, 246, 0.55);
+  }
 }
 
 @utility text-gradient {
@@ -126,17 +159,24 @@
 }
 
 @utility glass {
-  background: color-mix(in oklab, var(--color-card) 60%, transparent);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid var(--color-border);
+  background: rgba(10, 10, 15, 0.65);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@utility glass-light {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 @utility bg-grid {
   background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, oklch(1 0 0 / 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 @utility bg-noise {
@@ -145,11 +185,11 @@
 
 @keyframes float-slow {
   0%,100% { transform: translate(0,0) scale(1); }
-  50% { transform: translate(30px,-40px) scale(1.05); }
+  50% { transform: translate(25px,-35px) scale(1.04); }
 }
 @keyframes float-slower {
   0%,100% { transform: translate(0,0) scale(1); }
-  50% { transform: translate(-40px,30px) scale(1.08); }
+  50% { transform: translate(-35px,25px) scale(1.06); }
 }
 @keyframes shimmer {
   0% { background-position: -200% 0; }
