@@ -22,24 +22,26 @@ export const profile = {
 
 export const education = [
   {
-    degree: "M.Sc. Computer Applications & IT",
-    field: "Specialization — Artificial Intelligence & Machine Learning",
-    school: "Gujarat University",
-    period: "Currently Pursuing",
-    status: "In Progress",
-    coursework: [
-      "Deep Learning",
-      "Neural Networks",
-      "Computer Vision",
-      "NLP",
-      "Advanced Algorithms",
-    ],
+    degree: "Secondary School Certificate (SSC)",
+    field: "Secondary Education (Class X)",
+    school: "Swaminarayan Vidhya Laya",
+    period: "May-2021",
+    status: "96.17 PR",
+    coursework: ["Science", "Mathematics", "Social Science", "English", "Gujarati"],
+  },
+  {
+    degree: "Higher Secondary Certificate (HSC)",
+    field: "Science Stream (Class XII)",
+    school: "Swaminarayan Vidhya Laya",
+    period: "Mar-2023",
+    status: "97.80 PR",
+    coursework: ["Physics", "Chemistry", "Mathematics", "Computer Science", "English"],
   },
   {
     degree: "B.Sc. Computer Applications & IT",
     field: "Computer Applications & Information Technology",
     school: "Gujarat University",
-    period: "Completed",
+    period: "2023 — 2026",
     status: "First Class with Distinction",
     coursework: [
       "Data Structures",
@@ -47,6 +49,20 @@ export const education = [
       "Databases",
       "Web Development",
       "Software Engineering",
+    ],
+  },
+  {
+    degree: "M.Sc. Computer Applications & IT",
+    field: "Specialization — Artificial Intelligence & Machine Learning",
+    school: "Gujarat University",
+    period: "2026 — Present",
+    status: "Currently Pursuing (In Progress)",
+    coursework: [
+      "Deep Learning",
+      "Neural Networks",
+      "Computer Vision",
+      "NLP",
+      "Advanced Algorithms",
     ],
   },
 ];

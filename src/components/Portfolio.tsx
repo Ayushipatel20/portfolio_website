@@ -4,6 +4,7 @@ import {
   Mail, Phone, MapPin, ArrowRight, Download,
   Sparkles, Code2, Brain, Database, Wrench, Layers, GraduationCap,
   Award, Briefcase, ExternalLink, X, Search, ArrowUp, Star, GitFork,
+  Check, Eye, EyeOff,
 } from "lucide-react";
 
 const Github = (props: React.SVGProps<SVGSVGElement>) => (
@@ -897,11 +898,11 @@ function Certificates({ items }: { items: any[] }) {
   );
   return (
     <Section id="certificates" kicker="Certificates" title={<>Learning, <span className="text-gradient">documented</span>.</>}>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search certificates..."
-            className="w-full rounded-full border border-border bg-card/40 py-2 pl-10 pr-4 text-sm outline-none backdrop-blur focus:border-foreground/40" />
+            className="w-full rounded-full border border-border bg-card/45 py-2 pl-10 pr-4 text-sm outline-none backdrop-blur focus:border-foreground/40" />
         </div>
         <div className="flex flex-wrap gap-2">
           {cats.map((c) => (
@@ -912,31 +913,96 @@ function Certificates({ items }: { items: any[] }) {
           ))}
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 grid-cols-1">
         {list.map((c, i) => (
-          <TiltWrapper key={c.title} className="block h-full">
+          <TiltWrapper key={c.title} className="block w-full">
             <motion.div
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-              transition={{ delay: i * 0.04 }}
-              className="glass group relative overflow-hidden h-full rounded-2xl p-5 transition hover:border-white/20">
-            <div className="mb-4 flex items-center justify-between">
-              <div className="grid h-10 w-10 place-items-center rounded-lg border border-border bg-background/60">
-                <Award className="h-5 w-5" />
+              initial={{ opacity: 0, y: 25 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }}
+              transition={{ delay: i * 0.05, duration: 0.5 }}
+              className="glass group relative overflow-hidden rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row gap-6 md:gap-8 items-stretch border border-white/10 hover:border-white/20 transition-all duration-300">
+              
+              {/* Left Column - Certificate Preview */}
+              <div className="w-full md:w-[38%] flex flex-col items-center justify-between gap-4">
+                <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-black/30 border border-white/5 flex items-center justify-center p-2 group-hover:scale-[1.01] transition-transform duration-500">
+                  {c.image ? (
+                    <img src={c.image} alt={c.title} className="h-full w-full object-contain rounded-xl" />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-full w-full text-muted-foreground gap-3">
+                      <Award className="h-16 w-16 text-brand/60 animate-pulse" />
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 text-center px-4">Academic Accomplishment</span>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Verified Badge */}
+                <div className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/10 bg-emerald-500/5 py-2.5 text-xs font-semibold text-emerald-400">
+                  <Check className="h-3.5 w-3.5" /> Verified {c.issuer} Certificate
+                </div>
               </div>
-              <span className="rounded-full border border-border bg-background/60 px-2 py-0.5 text-[10px]">{c.year}</span>
-            </div>
-            <h4 className="font-semibold">{c.title}</h4>
-            <p className="mt-1 text-sm text-muted-foreground">{c.issuer}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-block rounded-md border border-border bg-background/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-                {c.category}
+              
+              {/* Right Column - Information Details */}
+              <div className="w-full md:w-[62%] flex flex-col justify-between gap-6">
+                <div>
+                  <span className="inline-block rounded-full bg-brand/10 border border-brand/20 px-3 py-1 text-xs font-medium text-brand mb-3 uppercase tracking-wider">
+                    {c.category} Certification
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-snug">{c.title}</h3>
+                  <p className="mt-1 text-base text-brand font-semibold">{c.issuer}</p>
+                  
+                  {/* Grid details */}
+                  <div className="mt-5 grid grid-cols-2 gap-4 border-t border-b border-border/40 py-4 text-xs sm:text-sm">
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-0.5">Programme</span>
+                      <span className="font-semibold text-foreground">{c.category === "AI" ? "Artificial Intelligence" : c.category === "Technical" ? "Job Simulation" : "Academic Degree"}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-0.5">Institute</span>
+                      <span className="font-semibold text-foreground">{c.issuer}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-0.5">Issued Year</span>
+                      <span className="font-semibold text-foreground">{c.year}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-0.5">Status / Grade</span>
+                      <span className="font-semibold text-foreground">{c.result || "Verified Credentials"}</span>
+                    </div>
+                  </div>
+                  
+                  {/* Description */}
+                  <p className="mt-4 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {c.category === "AI" 
+                      ? `Successfully completed the educational credential program in ${c.title}. Gained foundational knowledge and practical validation working with core machine learning algorithms, model training, and AI concepts.` 
+                      : c.category === "Technical" 
+                      ? `Successfully completed the simulated technical training curriculum, analyzing data matrices, building dashboards, and presenting insights on real-world business scenarios.`
+                      : `Successfully earned academic qualification at ${c.issuer}, completing formal coursework and exams in Computer Applications & Information Technology.`}
+                  </p>
+                </div>
+                
+                {/* Actions */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  {c.image ? (
+                    <button onClick={() => setSelectedCert(c)} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-brand-3 py-3 text-sm font-semibold text-white shadow-[0_0_20px_rgba(140,80,255,0.2)] hover:opacity-95 transition cursor-pointer">
+                      <Eye className="h-4 w-4" /> View Certificate
+                    </button>
+                  ) : (
+                    <button disabled className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-muted/10 py-3 text-sm font-semibold text-muted-foreground cursor-not-allowed">
+                      <EyeOff className="h-4 w-4" /> Preview Unavailable
+                    </button>
+                  )}
+                  
+                  {c.image ? (
+                    <a href={c.image} download={`${c.title.replace(/\s+/g, '_')}.png`} target="_blank" rel="noreferrer" className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card/30 py-3 text-sm font-semibold text-foreground hover:bg-accent transition text-center cursor-pointer">
+                      <Download className="h-4 w-4" /> Download Certificate
+                    </a>
+                  ) : (
+                    <button disabled className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-border/20 bg-muted/5 py-3 text-sm font-semibold text-muted-foreground cursor-not-allowed">
+                      <Download className="h-4 w-4" /> Download Unavailable
+                    </button>
+                  )}
+                </div>
               </div>
-              {c.image && (
-                <button onClick={() => setSelectedCert(c as any)} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 py-1 text-[10px] font-medium hover:bg-accent transition text-foreground">
-                  <ExternalLink className="h-3 w-3" /> Preview
-                </button>
-              )}
-            </div>
+
             </motion.div>
           </TiltWrapper>
         ))}

@@ -137,9 +137,9 @@ function AdminPage() {
       });
       
       if (folder === "projects") {
-        setCurrentProject(prev => ({ ...prev, image: res.path }));
+        setCurrentProject((prev: any) => prev ? { ...prev, image: res.path } : null);
       } else {
-        setCurrentCert(prev => ({ ...prev, image: res.path }));
+        setCurrentCert((prev: any) => prev ? { ...prev, image: res.path } : null);
       }
       toast.success("Image uploaded successfully");
     } catch (err) {
@@ -812,14 +812,14 @@ function AdminPage() {
               <div className="space-y-1">
                 <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Certificate Name *</label>
                 <input required type="text" value={currentCert.title || ""} 
-                  onChange={e => setCurrentCert(c => ({ ...c, title: e.target.value }))}
+                  onChange={e => setCurrentCert((c: any) => ({ ...c, title: e.target.value }))}
                   className="w-full rounded-xl border border-border bg-card/40 px-3 py-2 text-sm outline-none focus:border-brand/40" />
               </div>
 
               <div className="space-y-1">
                 <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Issuer / Organization *</label>
                 <input required type="text" placeholder="e.g. IBM, Stanford, Forage" value={currentCert.issuer || ""} 
-                  onChange={e => setCurrentCert(c => ({ ...c, issuer: e.target.value }))}
+                  onChange={e => setCurrentCert((c: any) => ({ ...c, issuer: e.target.value }))}
                   className="w-full rounded-xl border border-border bg-card/40 px-3 py-2 text-sm outline-none focus:border-brand/40" />
               </div>
 
@@ -827,13 +827,13 @@ function AdminPage() {
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Year *</label>
                   <input required type="text" placeholder="e.g. 2026" value={currentCert.year || ""} 
-                    onChange={e => setCurrentCert(c => ({ ...c, year: e.target.value }))}
+                    onChange={e => setCurrentCert((c: any) => ({ ...c, year: e.target.value }))}
                     className="w-full rounded-xl border border-border bg-card/40 px-3 py-2 text-sm outline-none focus:border-brand/40" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Category *</label>
                   <select value={currentCert.category || "AI"} 
-                    onChange={e => setCurrentCert(c => ({ ...c, category: e.target.value }))}
+                    onChange={e => setCurrentCert((c: any) => ({ ...c, category: e.target.value }))}
                     className="w-full rounded-xl border border-border bg-card/45 px-3 py-2 text-sm text-foreground outline-none focus:border-brand/40 bg-black">
                     <option value="AI">Artificial Intelligence (AI)</option>
                     <option value="Technical">Technical Development</option>
@@ -846,7 +846,7 @@ function AdminPage() {
               <div className="space-y-1">
                 <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Result / Grade (optional)</label>
                 <input type="text" placeholder="e.g. Grade A+, First Class, 95%" value={currentCert.result || ""} 
-                  onChange={e => setCurrentCert(c => ({ ...c, result: e.target.value }))}
+                  onChange={e => setCurrentCert((c: any) => ({ ...c, result: e.target.value }))}
                   className="w-full rounded-xl border border-border bg-card/40 px-3 py-2 text-sm outline-none focus:border-brand/40" />
               </div>
 
@@ -859,7 +859,7 @@ function AdminPage() {
                       type="text" 
                       placeholder="e.g. /certificates/ai-cert.png"
                       value={currentCert.image || ""} 
-                      onChange={e => setCurrentCert(c => ({ ...c, image: e.target.value }))}
+                      onChange={e => setCurrentCert((c: any) => ({ ...c, image: e.target.value }))}
                       className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs outline-none mb-2"
                     />
                     <label className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-semibold cursor-pointer hover:bg-accent/80 transition">

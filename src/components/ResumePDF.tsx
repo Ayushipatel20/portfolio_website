@@ -160,6 +160,9 @@ const styles = StyleSheet.create({
     color: colors.secondary,
     lineHeight: 1.5,
     marginBottom: 5,
+  },
+  section: {
+    marginBottom: 15,
   }
 });
 
