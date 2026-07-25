@@ -231,6 +231,6 @@ export const certificates = [
   { title: "Deloitte Australia - Data Analytics Job Simulation", issuer: "Forage", year: "2026", category: "Technical", image: "/certificates/deloitte.png" },
   { title: "Tata - Data Visualisation: Empowering Business with Effective Insights Job Simulation", issuer: "Forage", year: "2026", category: "Technical", image: "/certificates/tata.png" },
   { title: "B.Sc. (CA & IT) - First Class with Distinction",issuer: "Gujarat University",year: "2026",category: "Academic"},
-  { title: "Higher Secondary Certificate (HSC)",issuer: "GSEB",year: "2023",category: "Academic",result: "XX%"},
-  {title: "Secondary School Certificate (SSC)",issuer: "GSEB",year: "2021",category: "Academic", result: "XX%" },
+  { title: "Higher Secondary Certificate (HSC)", issuer: "Madhav International School (GSEB)", year: "2023", category: "Academic", result: "97.80 PR" },
+  { title: "Secondary School Certificate (SSC)", issuer: "Madhav International School (GSEB)", year: "2021", category: "Academic", result: "96.17 PR" },
 ];
