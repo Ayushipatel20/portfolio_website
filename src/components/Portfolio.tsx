@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValue } from "framer-motion";
 import {
   Mail, Phone, MapPin, ArrowRight, Download,
   Sparkles, Code2, Brain, Database, Wrench, Layers, GraduationCap,
   Award, Briefcase, ExternalLink, X, Search, ArrowUp, Star, GitFork,
-  Check, Eye, EyeOff,
+  Check, Eye, EyeOff, FolderCheck, Cpu, Trophy, ShieldCheck, Zap,
+  Terminal, Send, Clock,
 } from "lucide-react";
 
 const Github = (props: React.SVGProps<SVGSVGElement>) => (
@@ -79,6 +80,7 @@ const nav = [
   { id: "projects", label: "Projects" },
   { id: "github", label: "GitHub" },
   { id: "certificates", label: "Certificates" },
+  { id: "testimonials", label: "Endorsements" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -235,6 +237,40 @@ function Hero() {
               <MapPin className="h-3.5 w-3.5" /> {profile.location}
             </div>
           </motion.div>
+
+          {/* Quick Stats Ribbon */}
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.95 }}
+            className="mt-8 flex flex-wrap items-center gap-6 border-t border-border/50 pt-6">
+            <div className="flex items-center gap-3">
+              <div className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                <CounterNumber value={10} suffix="+" />
+              </div>
+              <div className="text-xs leading-tight text-muted-foreground">
+                <span className="font-semibold text-foreground block">Projects</span>
+                Completed
+              </div>
+            </div>
+            <div className="h-8 w-[1px] bg-border/60 hidden sm:block" />
+            <div className="flex items-center gap-3">
+              <div className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                <CounterNumber value={15} suffix="+" />
+              </div>
+              <div className="text-xs leading-tight text-muted-foreground">
+                <span className="font-semibold text-foreground block">Technologies</span>
+                Mastered
+              </div>
+            </div>
+            <div className="h-8 w-[1px] bg-border/60 hidden sm:block" />
+            <div className="flex items-center gap-3">
+              <div className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                <CounterNumber value={5} suffix="+" />
+              </div>
+              <div className="text-xs leading-tight text-muted-foreground">
+                <span className="font-semibold text-foreground block">Certifications</span>
+                Earned
+              </div>
+            </div>
+          </motion.div>
         </div>
 
         {/* Portrait */}
@@ -268,6 +304,209 @@ function Hero() {
   );
 }
 
+/* ---------- Counter Number ---------- */
+function CounterNumber({ value, suffix = "+" }: { value: number; suffix?: string }) {
+  const [count, setCount] = useState(0);
+  const [isInView, setIsInView] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true);
+        }
+      },
+      { threshold: 0.15 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isInView) return;
+    const duration = 1600;
+    const frameTime = 1000 / 60;
+    const totalFrames = Math.round(duration / frameTime);
+    let frame = 0;
+
+    const timer = setInterval(() => {
+      frame++;
+      const progress = frame / totalFrames;
+      const currentCount = Math.round(value * (1 - Math.pow(1 - progress, 3)));
+      setCount(currentCount);
+
+      if (frame >= totalFrames) {
+        setCount(value);
+        clearInterval(timer);
+      }
+    }, frameTime);
+
+    return () => clearInterval(timer);
+  }, [isInView, value]);
+
+  return <span ref={ref}>{count}{suffix}</span>;
+}
+
+/* ---------- Stats Showcase ---------- */
+function StatsShowcase() {
+  const stats = [
+    {
+      id: "projects",
+      value: 10,
+      suffix: "+",
+      label: "Projects Completed",
+      sublabel: "End-to-end full stack & AI/ML apps",
+      icon: FolderCheck,
+      color: "oklch(0.72 0.18 240)",
+      badge: "Shipped & Tested",
+      highlights: ["AI Trip Planner", "MERN Job Portal", "ML Classifiers"],
+      gradient: "from-cyan-500/20 via-blue-500/10 to-transparent",
+    },
+    {
+      id: "tech",
+      value: 15,
+      suffix: "+",
+      label: "Technologies",
+      sublabel: "Languages, frameworks & AI tools",
+      icon: Cpu,
+      color: "oklch(0.75 0.2 310)",
+      badge: "Versatile Stack",
+      highlights: ["React & Node.js", "Python & PyTorch", "Laravel & SQL"],
+      gradient: "from-fuchsia-500/20 via-purple-500/10 to-transparent",
+    },
+    {
+      id: "certifications",
+      value: 5,
+      suffix: "+",
+      label: "Certifications",
+      sublabel: "Industry & AI verified credentials",
+      icon: Award,
+      color: "oklch(0.8 0.18 85)",
+      badge: "Verified Credentials",
+      highlights: ["Anthropic Claude", "IBM AI Fundamentals", "Deloitte Analytics"],
+      gradient: "from-amber-500/20 via-orange-500/10 to-transparent",
+    },
+    {
+      id: "distinction",
+      value: 97,
+      suffix: "%+",
+      label: "Academic Distinction",
+      sublabel: "Highest percentiles & distinction",
+      icon: Trophy,
+      color: "oklch(0.78 0.18 160)",
+      badge: "Top Performance",
+      highlights: ["97.80 PR in HSC", "96.17 PR in SSC", "B.Sc Distinction"],
+      gradient: "from-emerald-500/20 via-teal-500/10 to-transparent",
+    },
+  ];
+
+  return (
+    <section className="relative py-12 sm:py-16">
+      <div className="mx-auto max-w-6xl px-4">
+        {/* Glowing Header Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="relative overflow-hidden rounded-3xl border border-border/80 bg-card/40 p-6 sm:p-8 backdrop-blur-xl shadow-[var(--shadow-soft)]"
+        >
+          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full blur-3xl opacity-20"
+               style={{ background: "radial-gradient(circle, oklch(0.72 0.18 265), transparent 70%)" }} />
+          <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full blur-3xl opacity-20"
+               style={{ background: "radial-gradient(circle, oklch(0.75 0.2 320), transparent 70%)" }} />
+
+          <div className="relative z-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <div>
+              <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/60 px-3 py-1 text-xs font-semibold text-muted-foreground backdrop-blur-md">
+                <Zap className="h-3.5 w-3.5" style={{ color: "oklch(0.78 0.18 85)" }} />
+                <span>Track Record & Key Metrics</span>
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
+                Impact Driven by <span className="text-gradient">Numbers</span> & Performance
+              </h2>
+            </div>
+            <p className="max-w-md text-sm text-muted-foreground">
+              A quick overview of real-world project deliveries, technological depth, verified credentials, and academic track record.
+            </p>
+          </div>
+
+          {/* Cards Grid */}
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {stats.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <TiltWrapper key={item.id} className="w-full h-full block">
+                  <motion.div
+                    initial={{ opacity: 0, y: 25 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: idx * 0.1, duration: 0.4 }}
+                    className="group relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border border-border/70 bg-card/30 p-5 backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:bg-card/50 hover:shadow-xl"
+                  >
+                    {/* Top gradient glow inside card */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${item.gradient} opacity-0 transition-opacity duration-500 group-hover:opacity-100`} />
+                    
+                    {/* Glowing bottom line */}
+                    <div className="absolute inset-x-0 bottom-0 h-[2px] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                         style={{ background: `linear-gradient(90deg, transparent, ${item.color}, transparent)` }} />
+
+                    <div className="relative z-10">
+                      {/* Icon & Badge Header */}
+                      <div className="flex items-center justify-between mb-4">
+                        <div
+                          className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/80 bg-background/60 backdrop-blur transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg"
+                          style={{ color: item.color, borderColor: `${item.color}40` }}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <span
+                          className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider backdrop-blur"
+                          style={{ color: item.color, borderColor: `${item.color}35`, backgroundColor: `${item.color}10` }}
+                        >
+                          {item.badge}
+                        </span>
+                      </div>
+
+                      {/* Animated Big Number */}
+                      <div className="flex items-baseline gap-1">
+                        <div className="text-4xl font-extrabold tracking-tight sm:text-5xl" style={{ color: item.color }}>
+                          <CounterNumber value={item.value} suffix={item.suffix} />
+                        </div>
+                      </div>
+
+                      {/* Label & Description */}
+                      <h3 className="mt-2 text-base font-bold text-foreground group-hover:text-foreground">
+                        {item.label}
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                        {item.sublabel}
+                      </p>
+                    </div>
+
+                    {/* Highlights List */}
+                    <div className="relative z-10 mt-5 border-t border-border/40 pt-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {item.highlights.map((hl) => (
+                          <span
+                            key={hl}
+                            className="rounded-md border border-border/50 bg-background/40 px-2 py-0.5 text-[10px] font-medium text-muted-foreground group-hover:border-border group-hover:text-foreground/90 transition-colors"
+                          >
+                            {hl}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                </TiltWrapper>
+              );
+            })}
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
 
 function Section({ id, kicker, title, children }: { id: string; kicker: string; title: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -680,43 +919,122 @@ function Education() {
 }
 
 /* ---------- Projects ---------- */
-function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void }) {
+function ProjectCard({ p, index, onOpen }: { p: Project; index: number; onOpen: () => void }) {
   return (
-    <TiltWrapper className="block h-full">
-      <motion.button
-        onClick={onOpen}
-        initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-        whileHover={{ y: -4 }}
-        className="group relative h-full w-full overflow-hidden rounded-2xl border border-border bg-card/40 p-6 text-left backdrop-blur transition hover:border-white/20">
-      <div className={`absolute -inset-px rounded-2xl opacity-0 blur-xl transition group-hover:opacity-40 bg-gradient-to-br ${p.accent}`} />
-      <div className="relative">
-        {p.image ? (
-          <div className="mb-5 flex h-40 w-full overflow-hidden rounded-xl border border-border">
-            <img src={p.image} alt={p.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+    <TiltWrapper className="block w-full">
+      <motion.div
+        initial={{ opacity: 0, y: 25 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-50px" }}
+        transition={{ delay: index * 0.05, duration: 0.5 }}
+        className="glass group relative overflow-hidden rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row gap-6 md:gap-8 items-stretch border border-white/10 hover:border-white/20 transition-all duration-300"
+      >
+        {/* Left Column - Image & Visual Cover */}
+        <div className="w-full md:w-[38%] flex flex-col items-center justify-between gap-4">
+          <div className="w-full aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden bg-black/30 border border-white/10 flex items-center justify-center p-2 group-hover:scale-[1.02] transition-transform duration-500 relative">
+            {p.image ? (
+              <img src={p.image} alt={p.title} className="h-full w-full object-cover rounded-xl" />
+            ) : (
+              <div className={`flex flex-col items-center justify-center h-full w-full bg-gradient-to-br ${p.accent} text-white p-4 text-center rounded-xl relative overflow-hidden`}>
+                <div className="absolute inset-0 blur-2xl opacity-40 bg-white/30" />
+                <Code2 className="h-12 w-12 opacity-80 mb-2 relative z-10 animate-pulse" />
+                <span className="text-xl font-bold relative z-10">{p.title}</span>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className={`mb-5 flex h-40 items-center justify-center overflow-hidden rounded-xl border border-border bg-gradient-to-br ${p.accent}`}>
-            <div className="relative">
-              <div className="absolute inset-0 blur-2xl opacity-60 bg-white/40" />
-              <span className="relative text-4xl font-bold text-white/90">{p.title.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+
+          {/* Featured Status Badge */}
+          <div className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-brand/20 bg-brand/5 py-2.5 text-xs font-semibold text-brand">
+            <Sparkles className="h-3.5 w-3.5" /> Featured {p.category} Project
+          </div>
+        </div>
+
+        {/* Right Column - Project Information & Details */}
+        <div className="w-full md:w-[62%] flex flex-col justify-between gap-5">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="inline-block rounded-full bg-brand/10 border border-brand/20 px-3 py-1 text-xs font-semibold text-brand uppercase tracking-wider">
+                {p.category}
+              </span>
+              <span className="rounded-full border border-border/60 bg-card/40 px-2.5 py-0.5 text-[11px] text-muted-foreground font-medium">
+                Full Stack Solution
+              </span>
+            </div>
+
+            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground leading-snug">
+              {p.title}
+            </h3>
+            
+            <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
+              {p.full || p.short}
+            </p>
+
+            {/* Key Features */}
+            {p.features && p.features.length > 0 && (
+              <div className="mt-4 border-t border-border/40 pt-4">
+                <span className="block text-[11px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+                  Key Capabilities & Features
+                </span>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-foreground/90">
+                  {p.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Check className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Tech Stack Pills */}
+            <div className="mt-4">
+              <span className="block text-[11px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+                Tech Stack
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {p.tech.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-lg border border-border/80 bg-background/50 px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        )}
-        <div className="mb-2 flex items-center gap-2">
-          <span className="rounded-full border border-border bg-background/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">{p.category}</span>
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-3 border-t border-border/40 pt-4">
+            <button
+              onClick={onOpen}
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-xs font-semibold text-background transition hover:opacity-90 shadow-sm"
+            >
+              Full Details <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+            {p.repo && (
+              <a
+                href={p.repo}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card/40 px-4 py-2 text-xs font-medium backdrop-blur transition hover:bg-accent hover:text-foreground"
+              >
+                <Github className="h-3.5 w-3.5" /> Repository
+              </a>
+            )}
+            {p.demo && (
+              <a
+                href={p.demo}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-2 text-xs font-medium text-brand backdrop-blur transition hover:bg-brand/20"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> Live Demo
+              </a>
+            )}
+          </div>
         </div>
-        <h3 className="text-lg font-semibold">{p.title}</h3>
-        <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.short}</p>
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {p.tech.slice(0, 4).map((t) => (
-            <span key={t} className="rounded-md border border-border bg-background/40 px-2 py-0.5 text-[11px] text-muted-foreground">{t}</span>
-          ))}
-        </div>
-        <div className="mt-5 flex items-center gap-1 text-xs font-medium text-foreground opacity-0 transition group-hover:opacity-100">
-          View details <ArrowRight className="h-3 w-3" />
-        </div>
-      </div>
-      </motion.button>
+      </motion.div>
     </TiltWrapper>
   );
 }
@@ -785,22 +1103,62 @@ function ProjectModal({ p, onClose }: { p: Project | null; onClose: () => void }
 function Projects({ items }: { items: Project[] }) {
   const [active, setActive] = useState<Project | null>(null);
   const [filter, setFilter] = useState<string>("All");
+  const [q, setQ] = useState<string>("");
   const cats = ["All", "AI/ML", "Full Stack", "Web"];
-  const list = items.filter((p) => filter === "All" || p.category === filter);
+  
+  const list = items.filter((p) => {
+    const matchesCat = filter === "All" || p.category === filter;
+    const matchesSearch = p.title.toLowerCase().includes(q.toLowerCase()) ||
+                          p.short.toLowerCase().includes(q.toLowerCase()) ||
+                          p.tech.some(t => t.toLowerCase().includes(q.toLowerCase()));
+    return matchesCat && matchesSearch;
+  });
+
   return (
     <Section id="projects" kicker="Featured Projects"
-      title={<>Selected <span className="text-gradient">work</span>.</>}>
-      <div className="mb-8 flex flex-wrap gap-2">
-        {cats.map((c) => (
-          <button key={c} onClick={() => setFilter(c)}
-            className={`rounded-full border px-4 py-1.5 text-sm transition ${filter === c ? "border-foreground bg-foreground text-background" : "border-border bg-card/40 text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
-            {c}
-          </button>
+      title={<>Selected <span className="text-gradient">work & creations</span>.</>}>
+      
+      {/* Search & Category Filter Bar */}
+      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search projects or tech..."
+            className="w-full rounded-full border border-border bg-card/45 py-2 pl-10 pr-4 text-sm outline-none backdrop-blur focus:border-foreground/40"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {cats.map((c) => (
+            <button
+              key={c}
+              onClick={() => setFilter(c)}
+              className={`rounded-full border px-3.5 py-1.5 text-xs transition ${
+                filter === c
+                  ? "border-foreground bg-foreground text-background font-semibold"
+                  : "border-border bg-card/40 text-muted-foreground hover:bg-accent"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 1 Project per Row Grid Layout */}
+      <div className="grid gap-6 grid-cols-1">
+        {list.map((p, index) => (
+          <ProjectCard key={p.slug} p={p} index={index} onOpen={() => setActive(p)} />
         ))}
       </div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((p) => <ProjectCard key={p.slug} p={p} onOpen={() => setActive(p)} />)}
-      </div>
+
+      {list.length === 0 && (
+        <div className="py-12 text-center text-sm text-muted-foreground font-medium">
+          No projects found matching your search.
+        </div>
+      )}
+
       <ProjectModal p={active} onClose={() => setActive(null)} />
     </Section>
   );
@@ -1031,6 +1389,258 @@ function Certificates({ items }: { items: any[] }) {
   );
 }
 
+/* ---------- Testimonials / Recommendations ---------- */
+function Testimonials() {
+  const recommendations = [
+    {
+      name: "Dr. R. K. Sharma",
+      role: "Professor & Department Head",
+      org: "Gujarat University",
+      text: "Ayushi is an exceptional student with a rare combination of machine learning expertise and software design principles. Her M.Sc coursework in AI & ML consistently demonstrates technical rigor.",
+      stars: 5,
+      tag: "Academic Recommendation",
+    },
+    {
+      name: "Om Shanti Travels Tech Lead",
+      role: "Project Supervisor",
+      org: "Om Shanti Travels",
+      text: "During her internship, Ayushi single-handedly upgraded our Car Rental Management System architecture. She is quick to grasp complex requirements and delivers high quality Laravel & MySQL code.",
+      stars: 5,
+      tag: "Internship Feedback",
+    },
+    {
+      name: "Academic Evaluation Lead",
+      role: "Senior Full Stack Architect",
+      org: "Tech Review Committee",
+      text: "Her MERN Stack Job Portal and AI-powered Trip Planner stand out for clean code structure, seamless API integration, and thoughtful user interface design.",
+      stars: 5,
+      tag: "Project Evaluation",
+    },
+  ];
+
+  return (
+    <Section id="testimonials" kicker="Endorsements" title={<>What mentors & <span className="text-gradient">leads say</span>.</>}>
+      <div className="grid gap-6 md:grid-cols-3">
+        {recommendations.map((rec, idx) => (
+          <TiltWrapper key={rec.name} className="block h-full">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: idx * 0.1 }}
+              className="glass group relative flex flex-col justify-between h-full rounded-2xl p-6 border border-border/80 hover:border-brand/40 transition duration-300"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-1 text-amber-400">
+                    {Array.from({ length: rec.stars }).map((_, i) => (
+                      <Star key={i} className="h-4 w-4 fill-amber-400" />
+                    ))}
+                  </div>
+                  <span className="rounded-full border border-border/60 bg-background/50 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                    {rec.tag}
+                  </span>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed italic">
+                  "{rec.text}"
+                </p>
+              </div>
+
+              <div className="mt-6 border-t border-border/40 pt-4 flex items-center gap-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand/10 border border-brand/20 font-bold text-brand text-sm">
+                  {rec.name.split(" ").map(n => n[0]).join("").slice(0, 2)}
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-foreground">{rec.name}</h4>
+                  <p className="text-xs text-muted-foreground">{rec.role} • <span className="text-foreground/80">{rec.org}</span></p>
+                </div>
+              </div>
+            </motion.div>
+          </TiltWrapper>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* ---------- Ayushi AI Console Modal ---------- */
+function AyushiConsoleModal() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
+    {
+      role: "assistant",
+      text: "👋 Hi! I'm Ayushi's AI Assistant. Ask me anything about her skills, ML projects, education, or contact details!",
+    },
+  ]);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isOpen]);
+
+  const handleSend = (query?: string) => {
+    const textToProcess = query || input;
+    if (!textToProcess.trim()) return;
+
+    const userMsg = textToProcess.trim();
+    const newMessages = [...messages, { role: "user" as const, text: userMsg }];
+    setMessages(newMessages);
+    if (!query) setInput("");
+
+    setTimeout(() => {
+      const q = userMsg.toLowerCase();
+      let response = "";
+
+      if (q.includes("skill") || q.includes("technolog") || q.includes("stack")) {
+        response = "⚡ Ayushi specializes in Python (PyTorch, Scikit-Learn, Pandas), Full Stack (MERN: React, Node.js, Express, MongoDB), and PHP/Laravel. She also works with SQL, Docker, and REST APIs.";
+      } else if (q.includes("project") || q.includes("work")) {
+        response = "🚀 Ayushi has built 10+ projects including an AI Trip Planner, Conversational NLP Chatbot, Breast Cancer Classifier, MERN Job Portal, and Home Service System. Check the Projects section above for live demos!";
+      } else if (q.includes("education") || q.includes("degree") || q.includes("college")) {
+        response = "🎓 Ayushi completed her B.Sc (CA & IT) from Gujarat University with First Class Distinction, and is currently pursuing her M.Sc specializing in AI & Machine Learning.";
+      } else if (q.includes("contact") || q.includes("email") || q.includes("phone") || q.includes("hire")) {
+        response = `📬 You can reach Ayushi via email at ${profile.email} or call her at ${profile.phone}. She is open for Internship, Full-Time & Freelance opportunities!`;
+      } else if (q.includes("certif")) {
+        response = "📜 Ayushi holds 5+ verified certifications from Anthropic (Claude 101), IBM (AI Fundamentals), Deloitte, Tata, and Gujarat University Distinction.";
+      } else if (q.includes("resume") || q.includes("cv")) {
+        response = "📄 You can download Ayushi's updated resume using the 'Resume' button in the Hero section at the top of the page!";
+      } else {
+        response = "💡 Ayushi Patel is an AI & Machine Learning Engineer and Full-Stack Developer from Ahmedabad, Gujarat. Ask me about her skills, projects, certifications, or how to hire her!";
+      }
+
+      setMessages((prev) => [...prev, { role: "assistant", text: response }]);
+    }, 400);
+  };
+
+  return (
+    <>
+      {/* Floating Trigger Button */}
+      <motion.button
+        onClick={() => setIsOpen(true)}
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.95 }}
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full border border-brand/40 bg-card/85 px-4 py-3 text-xs font-semibold text-foreground backdrop-blur-xl shadow-2xl hover:border-brand transition group"
+      >
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-75" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand" />
+        </span>
+        <Terminal className="h-4 w-4 text-brand group-hover:rotate-12 transition-transform" />
+        <span className="hidden sm:inline">Ask AI Assistant</span>
+      </motion.button>
+
+      {/* Console Modal */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 grid place-items-center p-4"
+          >
+            <div className="absolute inset-0 bg-background/80 backdrop-blur-md" onClick={() => setIsOpen(false)} />
+            
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="glass relative flex flex-col h-[520px] w-full max-w-xl overflow-hidden rounded-3xl border border-border shadow-2xl"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-border/60 bg-card/50 px-6 py-4 backdrop-blur-md">
+                <div className="flex items-center gap-2.5">
+                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-brand/10 border border-brand/30 text-brand">
+                    <Terminal className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      Ayushi AI Console <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground">Interactive Portfolio Query Engine</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="grid h-8 w-8 place-items-center rounded-full border border-border hover:bg-accent text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Chat Output Area */}
+              <div className="flex-1 overflow-y-auto p-5 space-y-3.5 font-sans">
+                {messages.map((m, i) => (
+                  <div
+                    key={i}
+                    className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                        m.role === "user"
+                          ? "bg-foreground text-background font-medium"
+                          : "border border-border/80 bg-card/60 text-foreground backdrop-blur"
+                      }`}
+                    >
+                      {m.text}
+                    </div>
+                  </div>
+                ))}
+                <div ref={chatEndRef} />
+              </div>
+
+              {/* Quick Suggestion Chips */}
+              <div className="border-t border-border/40 bg-card/20 px-4 py-2.5 flex flex-wrap gap-1.5">
+                {[
+                  "⚡ Top Skills",
+                  "🚀 Featured Projects",
+                  "🎓 Education & Degrees",
+                  "📬 How to Contact?",
+                ].map((chip) => (
+                  <button
+                    key={chip}
+                    onClick={() => handleSend(chip)}
+                    className="rounded-lg border border-border/60 bg-background/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-brand/40 hover:text-foreground transition"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+
+              {/* Input Box */}
+              <div className="border-t border-border/60 bg-card/40 p-3 backdrop-blur-md">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSend();
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask about skills, projects, contact info..."
+                    className="flex-1 rounded-xl border border-border bg-background/60 px-4 py-2.5 text-xs text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                  />
+                  <button
+                    type="submit"
+                    className="grid h-9 w-9 place-items-center rounded-xl bg-foreground text-background hover:opacity-90 transition"
+                  >
+                    <Send className="h-4 w-4" />
+                  </button>
+                </form>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
 /* ---------- Contact ---------- */
 function Contact() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -1136,6 +1746,35 @@ function Contact() {
   );
 }
 
+/* ---------- Live Time Widget ---------- */
+function LiveTimeWidget() {
+  const [timeStr, setTimeStr] = useState("");
+
+  useEffect(() => {
+    const updateTime = () => {
+      const options: Intl.DateTimeFormatOptions = {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      };
+      setTimeStr(new Date().toLocaleTimeString("en-US", options));
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/40 px-3.5 py-1.5 text-xs text-muted-foreground backdrop-blur">
+      <Clock className="h-3.5 w-3.5 text-emerald-400 animate-pulse" />
+      <span>Ahmedabad, India: <strong className="text-foreground">{timeStr} IST</strong></span>
+      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+    </div>
+  );
+}
+
 /* ---------- Footer ---------- */
 function Footer() {
   return (
@@ -1147,11 +1786,14 @@ function Footer() {
             Ayushi Patel
           </div>
           <p className="mt-3 text-sm text-muted-foreground">AI & ML Engineer building thoughtful software.</p>
+          <div className="mt-4">
+            <LiveTimeWidget />
+          </div>
         </div>
         <div>
           <div className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Quick Links</div>
           <ul className="space-y-2 text-sm">
-            {["projects", "certificates", "education", "skills"].map((s) => (
+            {["projects", "certificates", "testimonials", "education", "skills"].map((s) => (
               <li key={s}><a href={`#${s}`} className="text-muted-foreground hover:text-foreground capitalize">{s}</a></li>
             ))}
           </ul>
@@ -1193,6 +1835,7 @@ export default function Portfolio({ initialProjects, initialCertificates }: { in
       <ScrollProgress />
       <Nav />
       <Hero />
+      <StatsShowcase />
       <About />
       <Skills />
       <Experience />
@@ -1200,8 +1843,10 @@ export default function Portfolio({ initialProjects, initialCertificates }: { in
       <Projects items={projectList} />
       <GitHubSection />
       <Certificates items={certList} />
+      <Testimonials />
       <Contact />
       <Footer />
+      <AyushiConsoleModal />
     </div>
   );
 }
