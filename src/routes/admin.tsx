@@ -64,6 +64,15 @@ function AdminPage() {
   const loadData = async () => {
     try {
       const data = await getPortfolioData();
+      const cached = localStorage.getItem("portfolio_custom_db");
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          setProjects(parsed.projects || data.projects || []);
+          setCertificates(parsed.certificates || data.certificates || []);
+          return;
+        } catch (_) {}
+      }
       setProjects(data.projects || []);
       setCertificates(data.certificates || []);
     } catch (err) {
@@ -101,6 +110,7 @@ function AdminPage() {
         }
       });
       if (success) {
+        localStorage.setItem("portfolio_custom_db", JSON.stringify({ projects: updatedProjects, certificates: updatedCerts }));
         toast.success("Database synchronized successfully");
         setProjects(updatedProjects);
         setCertificates(updatedCerts);

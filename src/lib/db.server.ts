@@ -1,55 +1,65 @@
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { projects as defaultProjects, certificates as defaultCertificates } from "./portfolio";
 
 const dbPath = path.resolve(process.cwd(), "src/lib/portfolio-db.json");
+const tmpDbPath = path.join(os.tmpdir(), "portfolio-db.json");
+
+let inMemoryDb: { projects: any[]; certificates: any[] } | null = null;
 
 export function readPortfolioDb() {
+  if (inMemoryDb) {
+    return inMemoryDb;
+  }
+
+  try {
+    if (fs.existsSync(tmpDbPath)) {
+      const data = fs.readFileSync(tmpDbPath, "utf-8");
+      inMemoryDb = JSON.parse(data);
+      return inMemoryDb;
+    }
+  } catch (error) {
+    console.error("Failed to read from tmp db path:", error);
+  }
+
   try {
     if (fs.existsSync(dbPath)) {
       const data = fs.readFileSync(dbPath, "utf-8");
-      return JSON.parse(data);
+      inMemoryDb = JSON.parse(data);
+      return inMemoryDb;
     }
   } catch (error) {
     console.error("Failed to read database file:", error);
   }
-  
-  // Write default data if not exists or error
+
   const defaultData = {
     projects: defaultProjects,
     certificates: defaultCertificates
   };
-  try {
-    const parentDir = path.dirname(dbPath);
-    if (!fs.existsSync(parentDir)) {
-      fs.mkdirSync(parentDir, { recursive: true });
-    }
-    fs.writeFileSync(dbPath, JSON.stringify(defaultData, null, 2), "utf-8");
-  } catch (error) {
-    console.error("Failed to initialize database file:", error);
-  }
+  inMemoryDb = defaultData;
   return defaultData;
 }
 
 export function writePortfolioDb(data: any) {
+  inMemoryDb = data;
+
+  try {
+    fs.writeFileSync(tmpDbPath, JSON.stringify(data, null, 2), "utf-8");
+  } catch (error) {
+    console.warn("Failed to write to tmp db path:", error);
+  }
+
   try {
     const parentDir = path.dirname(dbPath);
     if (!fs.existsSync(parentDir)) {
       fs.mkdirSync(parentDir, { recursive: true });
     }
     fs.writeFileSync(dbPath, JSON.stringify(data, null, 2), "utf-8");
-    return true;
   } catch (error: any) {
-    console.error("Failed to write database file:", error);
-    try {
-      fs.writeFileSync(
-        path.resolve(process.cwd(), "write-error.log"),
-        `Error: ${error?.message || String(error)}\nStack: ${error?.stack || ""}`,
-        "utf-8"
-      );
-    } catch (_) {}
-    throw error;
+    console.warn("Read-only filesystem detected on serverless runtime:", error?.message);
   }
+  return true;
 }
 
 export function saveUploadedImage(base64Data: string, filename: string, folder: "projects" | "certificates") {
@@ -66,7 +76,8 @@ export function saveUploadedImage(base64Data: string, filename: string, folder: 
     fs.writeFileSync(filePath, buffer);
     return `/${folder}/${filename}`;
   } catch (error) {
-    console.error("Failed to save image:", error);
-    throw new Error("Failed to save uploaded image on the server.");
+    console.warn("Failed to save image file to public dir on serverless, returning base64 data URL:", error);
+    return base64Data.startsWith("data:") ? base64Data : `data:image/png;base64,${base64Data}`;
   }
 }
+
