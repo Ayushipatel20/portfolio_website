@@ -18,14 +18,15 @@ export default function Loader() {
           clearInterval(interval);
           return 100;
         }
-        return prev + 5;
+        return Math.min(100, prev + 4);
       });
-    }, 60);
+    }, 35);
 
     const timer = setTimeout(() => {
+      setProgress(100);
       setLoading(false);
       sessionStorage.setItem("portfolio_loaded", "true");
-    }, 1500);
+    }, 1100);
 
     return () => {
       clearInterval(interval);
@@ -38,60 +39,43 @@ export default function Loader() {
       {loading && (
         <motion.div
           key="loader"
-          initial={{ opacity: 1 }}
+          initial={false}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.02, filter: "blur(8px)" }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          className="fixed inset-0 z-[100] grid place-items-center bg-background/95 backdrop-blur-xl"
+          transition={{ duration: 0.45, ease: "easeInOut" }}
+          className="fixed inset-0 z-[100] grid place-items-center bg-[#02030a]/95 backdrop-blur-xl px-4"
         >
-          <div className="relative flex flex-col items-center gap-6 px-4">
+          <div className="relative flex flex-col items-center gap-5">
             {/* Glowing background aura */}
-            <div className="absolute -inset-10 bg-gradient-to-r from-violet-600/20 via-indigo-600/20 to-pink-600/20 blur-3xl rounded-full opacity-60 animate-pulse pointer-events-none" />
+            <div className="pointer-events-none absolute -inset-10 rounded-full bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-pink-600/20 opacity-70 blur-3xl animate-pulse" />
 
-            {/* AP Badge Logo */}
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0, y: 10 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="relative grid h-20 w-20 place-items-center rounded-2xl border border-white/15 bg-gradient-to-b from-white/10 to-white/5 backdrop-blur-md shadow-[0_0_40px_rgba(99,102,241,0.2)]"
-            >
-              <span className="text-3xl font-extrabold tracking-tighter bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">
+            {/* AP Badge Logo (always visible immediately, no opacity:0 on SSR) */}
+            <div className="relative grid h-20 w-20 place-items-center rounded-2xl border border-blue-400/30 bg-gray-900/85 backdrop-blur-md shadow-[0_0_40px_rgba(59,130,246,0.28)]">
+              <span className="text-3xl font-extrabold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
                 AP
               </span>
-            </motion.div>
+            </div>
 
             {/* Text branding */}
-            <motion.div
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-              className="text-center"
-            >
-              <h2 className="text-lg font-semibold tracking-wide text-foreground">
-                Ayushi Patel
-              </h2>
-              <p className="text-xs font-medium text-muted-foreground tracking-widest uppercase mt-0.5">
-                Portfolio
+            <div className="text-center">
+              <h2 className="text-lg font-semibold tracking-wide text-white">Ayushi Patel</h2>
+              <p className="mt-0.5 text-xs font-medium uppercase tracking-widest text-blue-400">
+                AI Engineer Portfolio
               </p>
-            </motion.div>
+            </div>
 
             {/* Progress bar container */}
-            <motion.div
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: "160px" }}
-              transition={{ duration: 0.4, delay: 0.2 }}
-              className="h-1.5 rounded-full bg-white/10 overflow-hidden relative"
-            >
-              <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"
+            <div className="relative h-1.5 w-44 overflow-hidden rounded-full bg-gray-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 transition-[width] duration-75 ease-out"
                 style={{ width: `${progress}%` }}
-                transition={{ ease: "easeOut" }}
               />
-            </motion.div>
+            </div>
 
-            {/* Loading status dot animation */}
-            <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground/80">
-              <span>Initializing</span>
-              <span className="text-indigo-400 font-semibold">{progress}%</span>
+            {/* Loading status */}
+            <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
+              <span>Initializing Neural UI</span>
+              <span className="font-semibold text-blue-400">{progress}%</span>
             </div>
           </div>
         </motion.div>
@@ -99,4 +83,3 @@ export default function Loader() {
     </AnimatePresence>
   );
 }
-

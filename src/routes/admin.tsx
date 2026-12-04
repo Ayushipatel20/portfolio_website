@@ -316,7 +316,7 @@ function AdminPage() {
             style={{ background: "radial-gradient(circle, oklch(0.78 0.15 200 / 0.5), transparent 60%)" }} />
         </div>
 
-        <div className="glass w-full max-w-md rounded-3xl p-8 border border-border shadow-2xl">
+        <div className="glass w-full max-w-md rounded-3xl p-6 sm:p-8 border border-border shadow-2xl">
           <div className="mb-6 flex flex-col items-center text-center">
             <Link to="/" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-4">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Portfolio
@@ -336,7 +336,7 @@ function AdminPage() {
                 placeholder="admin_ayushi@gmail.com" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-border bg-card/40 px-4 py-3 text-sm text-foreground outline-none focus:border-brand/40"
+                className="w-full rounded-xl border border-border bg-card/40 px-4 py-3 text-base sm:text-sm text-foreground outline-none focus:border-brand/40"
               />
             </div>
             <div className="space-y-1">
@@ -347,7 +347,7 @@ function AdminPage() {
                 placeholder="••••••••" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-border bg-card/40 px-4 py-3 text-sm text-foreground outline-none focus:border-brand/40"
+                className="w-full rounded-xl border border-border bg-card/40 px-4 py-3 text-base sm:text-sm text-foreground outline-none focus:border-brand/40"
               />
             </div>
             <button 
@@ -400,19 +400,19 @@ function AdminPage() {
       <main className="mx-auto max-w-6xl px-4 mt-8">
         
         {/* Stat cards row */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-8">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4 mb-8">
           {[
             { label: "Total Projects", val: projects.length, icon: Briefcase },
             { label: "Total Certificates", val: certificates.length, icon: Award },
             { label: "Database State", val: isSaving ? "Saving..." : "Synced", icon: Check, class: isSaving ? "text-amber-400" : "text-emerald-400" },
             { label: "Host Platform", val: "TanStack Start", icon: HelpCircle }
           ].map((stat, i) => (
-            <div key={i} className="glass rounded-2xl p-4 border border-border/80 flex items-center gap-4">
+            <div key={i} className="glass rounded-2xl p-3.5 sm:p-4 border border-border/80 flex items-center gap-3 sm:gap-4">
               <div className="p-2.5 rounded-xl bg-card border border-border/60 shrink-0">
                 <stat.icon className="h-5 w-5 text-muted-foreground" />
               </div>
               <div className="min-w-0">
-                <div className={`text-xl font-bold tracking-tight ${stat.class || ""}`}>{stat.val}</div>
+                <div className={`text-base sm:text-xl font-bold tracking-tight truncate ${stat.class || ""}`}>{stat.val}</div>
                 <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold truncate">{stat.label}</div>
               </div>
             </div>

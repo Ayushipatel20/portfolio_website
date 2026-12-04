@@ -1,11 +1,7 @@
 export const profile = {
   name: "Ayushi Patel",
   first: "Ayushi",
-  roles: [
-    "AI & Machine Learning Engineer",
-    "Full Stack Developer",
-    "Software Developer",
-  ],
+  roles: ["AI & Machine Learning Engineer", "Full Stack Developer", "Software Developer"],
   tagline:
     "Building AI-powered applications and modern web solutions that solve real-world problems.",
   location: "Ahmedabad, Gujarat, India",
@@ -18,7 +14,6 @@ export const profile = {
   languages: ["English", "Hindi", "Gujarati"],
   degree: "B.Sc. (CA & IT) — pursuing M.Sc. (CA & IT), AI & ML",
 };
-
 
 export const education = [
   {
@@ -43,13 +38,7 @@ export const education = [
     school: "Gujarat University",
     period: "2023 — 2026",
     status: "First Class with Distinction",
-    coursework: [
-      "Data Structures",
-      "OOP",
-      "Databases",
-      "Web Development",
-      "Software Engineering",
-    ],
+    coursework: ["Data Structures", "OOP", "Databases", "Web Development", "Software Engineering"],
   },
   {
     degree: "M.Sc. Computer Applications & IT",
@@ -69,33 +58,28 @@ export const education = [
 
 export const experience = [
   {
-    role: "AI & Machine Learning Student",
-    org: "K.S. School of Business Management, Gujarat University",
-    period: "2026 — Present",
+    role: "AI/ML Intern",
+    org: "Brainy Beam Info Tech",
+    period: "01 August 2026 – Present",
+    tags: ["Python", "Pandas", "NumPy", "Scikit-learn", "Machine Learning"],
     points: [
-      "Currently pursuing M.Sc. IT with specialization in Artificial Intelligence & Machine Learning.",
-      "Developing machine learning and deep learning projects using Python, Scikit-learn, TensorFlow, Pandas, and NumPy.",
-      "Building recommendation systems, predictive models, and AI-powered web applications.",
+      "Working on Machine Learning and Artificial Intelligence projects.",
+      "Learning data preprocessing, feature engineering and model development.",
+      "Working with Python, Pandas, NumPy and Scikit-learn.",
+      "Developing and evaluating ML models.",
+      "Gaining practical experience in AI/ML applications and project development.",
     ],
   },
   {
-    role: "Full Stack Web Developer",
-    org: "Personal & Academic Projects",
-    period: "2023 — Present",
-    points: [
-      "Developed full-stack web applications using the MERN Stack, PHP/Laravel, and MySQL.",
-      "Built responsive user interfaces with React, Tailwind CSS, HTML, CSS, and JavaScript.",
-      "Integrated REST APIs, authentication systems, payment gateways, and database management.",
-    ],
-  },
-  {
-    role: "Software Development Intern",
+    role: "Website Development",
     org: "Om Shanti Travels",
-    period: "2025",
+    period: "",
+    tags: ["HTML", "CSS", "Frontend Development", "Website Design"],
     points: [
-      "Developed and maintained a Car Rental Management System using Laravel and MySQL.",
-      "Implemented booking management, admin dashboard, authentication, and responsive UI.",
-      "Collaborated with the development team to enhance functionality and improve user experience.",
+      "Worked on website development.",
+      "Created and designed website pages.",
+      "Worked with HTML, CSS and frontend development.",
+      "Gained practical experience in website creation and design.",
     ],
   },
 ];
@@ -132,7 +116,12 @@ export const projects: Project[] = [
     slug: "ai-chatbot",
     short: "Context-aware NLP chatbot for automated assistance.",
     full: "An intelligent chatbot built with NLP and Machine Learning algorithms. It classifies user queries into pre-defined intents, parses context dynamically, and provides highly accurate conversational responses.",
-    features: ["Intent recognition & classification", "Contextual conversation flow", "Interactive, responsive chat UI", "Custom model training & deployment"],
+    features: [
+      "Intent recognition & classification",
+      "Contextual conversation flow",
+      "Interactive, responsive chat UI",
+      "Custom model training & deployment",
+    ],
     tech: ["Python", "NLTK", "PyTorch", "Flask", "React"],
     repo: "https://github.com/Ayushipatel20",
     category: "AI/ML",
@@ -144,7 +133,12 @@ export const projects: Project[] = [
     slug: "breast-cancer-prediction",
     short: "Diagnostic ML classifier with >95% accuracy.",
     full: "A machine-learning classifier trained on the Wisconsin diagnostic dataset. Compares multiple algorithms and visualizes feature importance for clinical interpretability.",
-    features: ["Multiple ML models", "Feature importance", "ROC / confusion matrix", "Jupyter notebook"],
+    features: [
+      "Multiple ML models",
+      "Feature importance",
+      "ROC / confusion matrix",
+      "Jupyter notebook",
+    ],
     tech: ["Python", "Scikit-Learn", "Pandas", "Matplotlib"],
     repo: "https://github.com/Ayushipatel20",
     category: "AI/ML",
@@ -156,7 +150,12 @@ export const projects: Project[] = [
     slug: "movie-recommender",
     short: "Content-based recommendations using cosine similarity.",
     full: "A movie recommender that uses TF-IDF vectorization over metadata (genres, cast, keywords) and cosine similarity to suggest titles similar to a chosen film.",
-    features: ["Content-based filtering", "TF-IDF vectorization", "Interactive search", "Poster previews"],
+    features: [
+      "Content-based filtering",
+      "TF-IDF vectorization",
+      "Interactive search",
+      "Poster previews",
+    ],
     tech: ["Python", "Scikit-Learn", "Pandas", "Streamlit"],
     repo: "https://github.com/Ayushipatel20",
     category: "AI/ML",
@@ -180,7 +179,12 @@ export const projects: Project[] = [
     slug: "mern-job-portal",
     short: "Full-stack job board with auth, roles & applications.",
     full: "A production-style job portal built on the MERN stack. Recruiters post jobs; candidates apply and track applications with JWT-based auth and role permissions.",
-    features: ["JWT auth", "Recruiter & candidate roles", "Job search & filters", "Application tracking"],
+    features: [
+      "JWT auth",
+      "Recruiter & candidate roles",
+      "Job search & filters",
+      "Application tracking",
+    ],
     tech: ["MongoDB", "Express", "React", "Node.js"],
     repo: "https://github.com/Ayushipatel20",
     category: "Full Stack",
@@ -219,6 +223,7 @@ export const projects: Project[] = [
     features: ["Fleet listings", "Availability calendar", "Booking flow", "Admin panel"],
     tech: ["PHP", "MySQL", "Bootstrap", "JavaScript"],
     repo: "https://github.com/Ayushipatel20",
+    demo: "https://car-rental-website-1-mnnp.onrender.com/",
     category: "Web",
     accent: "from-fuchsia-500 to-pink-500",
     image: "/projects/car.jpg",
@@ -226,11 +231,40 @@ export const projects: Project[] = [
 ];
 
 export const certificates = [
-  { title: "Claude 101", issuer: "Anthropic", year: "2026", category: "AI", image: "/certificates/claud.png" },
-  { title: "Artificial Intelligence Fundamentals", issuer: "IBM", year: "2026", category: "AI", image: "/certificates/ibm.png" },
-  { title: "Deloitte Australia - Data Analytics Job Simulation", issuer: "Forage", year: "2026", category: "Technical", image: "/certificates/deloitte.png" },
-  { title: "Tata - Data Visualisation: Empowering Business with Effective Insights Job Simulation", issuer: "Forage", year: "2026", category: "Technical", image: "/certificates/tata.png" },
-  { title: "B.Sc. (CA & IT) - First Class with Distinction",issuer: "Gujarat University",year: "2026",category: "Academic"},
-  { title: "Higher Secondary Certificate (HSC)", issuer: "Madhav International School (GSEB)", year: "2023", category: "Academic", result: "97.80 PR" },
-  { title: "Secondary School Certificate (SSC)", issuer: "Madhav International School (GSEB)", year: "2021", category: "Academic", result: "96.17 PR" },
+  {
+    title: "Claude 101",
+    issuer: "Anthropic",
+    year: "2026",
+    category: "AI",
+    image: "/certificates/claud.png",
+  },
+  {
+    title: "Artificial Intelligence Fundamentals",
+    issuer: "IBM",
+    year: "2026",
+    category: "AI",
+    image: "/certificates/ibm.png",
+  },
+  {
+    title: "Deloitte Australia - Data Analytics Job Simulation",
+    issuer: "Forage",
+    year: "2026",
+    category: "Technical",
+    image: "/certificates/deloitte.png",
+  },
+  {
+    title: "Tata - Data Visualisation: Empowering Business with Effective Insights Job Simulation",
+    issuer: "Forage",
+    year: "2026",
+    category: "Technical",
+    image: "/certificates/tata.png",
+  },
+  {
+    title: "B.Sc. (CA & IT) - First Class with Distinction",
+    issuer: "Gujarat University",
+    year: "2026",
+    category: "Academic",
+    result: "First Class with Distinction",
+    image: "/certificates/bsc-ca-it.jpg",
+  },
 ];

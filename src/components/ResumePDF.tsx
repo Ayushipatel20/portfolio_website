@@ -1,74 +1,74 @@
-import { Document, Page, Text, View, StyleSheet, Link } from '@react-pdf/renderer';
-import { profile, education, experience, projects, certificates } from '../lib/portfolio';
-import { skillCategories } from '../lib/skillsData';
+import { Document, Page, Text, View, StyleSheet, Link } from "@react-pdf/renderer";
+import { profile, education, experience, projects, certificates } from "../lib/portfolio";
+import { skillCategories } from "../lib/skillsData";
 
 // Theme Colors
 const colors = {
-  primary: '#0F172A', // slate-900
-  secondary: '#334155', // slate-700
-  accent: '#2563EB', // blue-600
-  lightText: '#64748B', // slate-500
-  border: '#E2E8F0', // slate-200
-  background: '#F8FAFC', // slate-50
+  primary: "#0F172A", // slate-900
+  secondary: "#334155", // slate-700
+  accent: "#2563EB", // blue-600
+  lightText: "#64748B", // slate-500
+  border: "#E2E8F0", // slate-200
+  background: "#F8FAFC", // slate-50
 };
 
 // Create styles for the PDF layout
 const styles = StyleSheet.create({
   page: {
-    fontFamily: 'Helvetica',
-    backgroundColor: '#ffffff',
-    flexDirection: 'row',
+    fontFamily: "Helvetica",
+    backgroundColor: "#ffffff",
+    flexDirection: "row",
   },
-  
+
   // Layout Columns
   leftColumn: {
-    width: '35%',
+    width: "35%",
     backgroundColor: colors.background,
     padding: 30,
     borderRightWidth: 1,
     borderRightColor: colors.border,
-    borderRightStyle: 'solid',
+    borderRightStyle: "solid",
   },
   rightColumn: {
-    width: '65%',
+    width: "65%",
     padding: 30,
   },
 
   // Typography
   name: {
     fontSize: 26,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
     color: colors.primary,
     marginBottom: 4,
     lineHeight: 1.2,
   },
   title: {
     fontSize: 12,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
     color: colors.accent,
     marginBottom: 16,
   },
   sectionTitle: {
     fontSize: 14,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
     color: colors.primary,
     marginBottom: 10,
     marginTop: 15,
     borderBottomWidth: 2,
     borderBottomColor: colors.accent,
     paddingBottom: 4,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   leftSectionTitle: {
     fontSize: 12,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
     color: colors.primary,
     marginBottom: 10,
     marginTop: 15,
     borderBottomWidth: 1,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: "#CBD5E1",
     paddingBottom: 4,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
 
   // Contact Info
@@ -79,12 +79,12 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: colors.secondary,
     marginBottom: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   contactLink: {
     color: colors.accent,
-    textDecoration: 'none',
+    textDecoration: "none",
   },
 
   // Shared Item Styles
@@ -92,18 +92,18 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   itemHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 3,
   },
   itemTitle: {
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
     fontSize: 11,
     color: colors.primary,
   },
   itemSubtitle: {
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
     fontSize: 10,
     color: colors.secondary,
     marginBottom: 4,
@@ -111,12 +111,12 @@ const styles = StyleSheet.create({
   itemDate: {
     fontSize: 9,
     color: colors.accent,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
   },
-  
+
   // Bullet Points
   bulletPoint: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: 3,
     paddingLeft: 4,
   },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
 
   // Projects
   techStack: {
-    fontFamily: 'Helvetica-Oblique',
+    fontFamily: "Helvetica-Oblique",
     fontSize: 8.5,
     color: colors.lightText,
     marginTop: 3,
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
 
   // Skills
   skillCategory: {
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
     fontSize: 10,
     color: colors.primary,
     marginBottom: 3,
@@ -163,14 +163,13 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 15,
-  }
+  },
 });
 
 export const ResumeDocument = () => {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        
         {/* LEFT COLUMN */}
         <View style={styles.leftColumn}>
           {/* Contact Details */}
@@ -179,26 +178,43 @@ export const ResumeDocument = () => {
             <Text style={styles.contactItem}>{profile.phone}</Text>
             <Text style={styles.contactItem}>{profile.location}</Text>
             <Text style={styles.contactItem}>
-              <Link style={styles.contactLink} src={profile.linkedin}>LinkedIn Profile</Link>
+              <Link style={styles.contactLink} src={profile.linkedin}>
+                LinkedIn Profile
+              </Link>
             </Text>
             <Text style={styles.contactItem}>
-              <Link style={styles.contactLink} src={profile.github}>GitHub Profile</Link>
+              <Link style={styles.contactLink} src={profile.github}>
+                GitHub Profile
+              </Link>
             </Text>
           </View>
 
           {/* Skills */}
           <View>
             <Text style={styles.leftSectionTitle}>Skills</Text>
-            {skillCategories.map((cat, i) => {
-              // Skip large categories to fit the left column
-              if (cat.category === 'Languages' || cat.category === 'Tools & Technologies') return null;
-              return (
+            {skillCategories
+              .filter((cat) =>
+                [
+                  "programming-foundations",
+                  "machine-learning",
+                  "generative-ai-llm",
+                  "agentic-ai-agents",
+                  "rag-knowledge-systems",
+                  "mlops-cloud-deployment",
+                ].includes(cat.id),
+              )
+              .slice(0, 5)
+              .map((cat, i) => (
                 <View key={i}>
                   <Text style={styles.skillCategory}>{cat.category}</Text>
-                  <Text style={styles.skillText}>{cat.skills.map(s => s.name).join(', ')}</Text>
+                  <Text style={styles.skillText}>
+                    {cat.skills
+                      .slice(0, 6)
+                      .map((s) => s.name)
+                      .join(", ")}
+                  </Text>
                 </View>
-              );
-            })}
+              ))}
           </View>
 
           {/* Education */}
@@ -208,17 +224,17 @@ export const ResumeDocument = () => {
               <View key={i} style={styles.itemGroup}>
                 <Text style={styles.itemTitle}>{edu.degree}</Text>
                 <Text style={styles.itemSubtitle}>{edu.school}</Text>
-                <Text style={{ fontSize: 8.5, color: colors.lightText, marginBottom: 2 }}>{edu.period}</Text>
+                <Text style={{ fontSize: 8.5, color: colors.lightText, marginBottom: 2 }}>
+                  {edu.period}
+                </Text>
                 <Text style={{ fontSize: 9, color: colors.secondary }}>{edu.field}</Text>
               </View>
             ))}
           </View>
-
         </View>
 
         {/* RIGHT COLUMN */}
         <View style={styles.rightColumn}>
-          
           {/* Header */}
           <View style={{ marginBottom: 15 }}>
             <Text style={styles.name}>{profile.name.toUpperCase()}</Text>
@@ -241,7 +257,7 @@ export const ResumeDocument = () => {
                     <Text style={styles.itemTitle}>{exp.role}</Text>
                     <Text style={styles.itemSubtitle}>{exp.org}</Text>
                   </View>
-                  <Text style={styles.itemDate}>{exp.period}</Text>
+                  {exp.period ? <Text style={styles.itemDate}>{exp.period}</Text> : null}
                 </View>
                 {exp.points.map((point, j) => (
                   <View key={j} style={styles.bulletPoint}>
@@ -261,18 +277,19 @@ export const ResumeDocument = () => {
                 <View style={styles.itemHeader}>
                   <Text style={styles.itemTitle}>{proj.title}</Text>
                   {proj.repo && (
-                     <Link style={styles.itemDate} src={proj.repo}>Source Code</Link>
+                    <Link style={styles.itemDate} src={proj.repo}>
+                      Source Code
+                    </Link>
                   )}
                 </View>
                 <View style={styles.bulletPoint}>
                   <Text style={styles.bullet}>•</Text>
                   <Text style={styles.bulletText}>{proj.full}</Text>
                 </View>
-                <Text style={styles.techStack}>Technologies: {proj.tech.join(', ')}</Text>
+                <Text style={styles.techStack}>Technologies: {proj.tech.join(", ")}</Text>
               </View>
             ))}
           </View>
-
         </View>
       </Page>
     </Document>

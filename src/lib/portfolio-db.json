@@ -195,6 +195,7 @@
         "JavaScript"
       ],
       "repo": "https://github.com/Ayushipatel20",
+      "demo": "https://car-rental-website-1-mnnp.onrender.com/",
       "category": "Web",
       "accent": "from-fuchsia-500 to-pink-500",
       "image": "/projects/car.jpg"
@@ -233,21 +234,9 @@
       "title": "B.Sc. (CA & IT) - First Class with Distinction",
       "issuer": "Gujarat University",
       "year": "2026",
-      "category": "Academic"
-    },
-    {
-      "title": "Higher Secondary Certificate (HSC)",
-      "issuer": "Madhav International School (GSEB)",
-      "year": "2023",
       "category": "Academic",
-      "result": "97.80 PR"
-    },
-    {
-      "title": "Secondary School Certificate (SSC)",
-      "issuer": "Madhav International School (GSEB)",
-      "year": "2021",
-      "category": "Academic",
-      "result": "96.17 PR"
+      "result": "First Class with Distinction",
+      "image": "/certificates/bsc-ca-it.jpg"
     }
   ]
 }

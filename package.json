@@ -4,6 +4,7 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
+    "start": "npm run dev",
     "dev:frontend": "vite dev",
     "dev:backend": "node backend/index.js",
     "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
